@@ -1,62 +1,93 @@
 <aside class="sidebar" aria-label="TaarYa navigation">
-  <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Collapse navigation" title="Collapse navigation"></button>
-  <div class="sidebar-brand">
-    <img class="sidebar-mark" src="/static/TaarYaLogo.png" alt="">
-    <div class="sidebar-wordmark">
-      <h1>TaarYa</h1>
-      <p>Research workbench</p>
+  <div class="sidebar-header">
+    <span class="sidebar-brand-label">Navigation</span>
+    <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Collapse navigation" title="Collapse navigation">
+      <span class="material-icons" aria-hidden="true">chevron_left</span>
+    </button>
+  </div>
+
+  <nav aria-label="Primary workspaces">
+    <ul class="sidebar-nav">
+      <li><a href="/static/chat.html" title="Research assistant and sky map">
+        <span class="material-icons" aria-hidden="true">science</span>
+        <span>Research</span>
+      </a></li>
+      <li><a href="/static/explore.html" title="Aladin Sky Explorer">
+        <span class="material-icons" aria-hidden="true">public</span>
+        <span>Sky Explorer</span>
+      </a></li>
+      <li><a href="/static/dashboard.html" title="Workspace status and 3D volume">
+        <span class="material-icons" aria-hidden="true">monitor_heart</span>
+        <span>Status</span>
+      </a></li>
+      <li><a href="/static/tess.html" title="TESS light curves">
+        <span class="material-icons" aria-hidden="true">show_chart</span>
+        <span>TESS</span>
+      </a></li>
+      <li><a href="/static/benchmark.html" title="Benchmark report viewer">
+        <span class="material-icons" aria-hidden="true">fact_check</span>
+        <span>Benchmark</span>
+      </a></li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-workspace">
+    <div class="sidebar-section-head">
+      <span class="nav-section-title">Projects</span>
+      <span id="project-browser-count" class="browser-count"></span>
+      <button id="new-project-btn" class="icon-btn-sm" type="button" commandfor="project-create-dialog" command="show-modal" title="Create project" aria-label="Create project">
+        <span class="material-icons" aria-hidden="true">add</span>
+      </button>
     </div>
+    <div id="project-list" class="project-list" aria-label="Research projects"></div>
+
+    <div class="sidebar-section-head">
+      <span class="nav-section-title">Sessions</span>
+    </div>
+    <button id="new-chat-btn" class="new-chat-btn" type="button">
+      <span class="material-icons" aria-hidden="true">add</span>
+      <span>New session</span>
+    </button>
+    <div id="session-list" class="session-list"></div>
+
+    <section class="project-items" aria-label="Saved project items">
+      <div class="sidebar-section-head">
+        <span class="nav-section-title">Saved items</span>
+      </div>
+      <div id="project-items-list" class="project-items-list">
+        <span class="project-items-empty">Select a project</span>
+      </div>
+    </section>
   </div>
-  <ul class="sidebar-nav" aria-label="Primary navigation">
-    <li><a href="/static/chat.html" aria-label="Research" title="Research">
-      <span class="material-icons" aria-hidden="true">science</span> Research
-    </a></li>
-    <li><a href="/static/explore.html" aria-label="Sky" title="Sky">
-      <span class="material-icons" aria-hidden="true">public</span> Sky
-    </a></li>
-    <li><a href="/static/benchmark.html" aria-label="Benchmark" title="Benchmark">
-      <span class="material-icons" aria-hidden="true">fact_check</span> Benchmark
-    </a></li>
-    <li><a href="/static/tess.html" aria-label="TESS light curves" title="TESS light curves">
-      <span class="material-icons" aria-hidden="true">show_chart</span> TESS
-    </a></li>
-    <li><a href="/static/dashboard.html" aria-label="Workspace status" title="Workspace status">
-      <span class="material-icons" aria-hidden="true">monitor_heart</span> Status
-    </a></li>
-  </ul>
-  <div class="projects-heading">
-    <span class="nav-section-title">Projects</span>
-    <button id="new-project-btn" type="button" title="Create project" aria-label="Create project"><span class="material-icons" aria-hidden="true">add</span></button>
-  </div>
-  <div id="project-list" class="project-list" aria-label="Research projects"></div>
-  <div class="nav-section-title session-section-title">Sessions</div>
-  <button id="new-chat-btn" class="new-chat-btn" type="button">
-    <span class="material-icons" aria-hidden="true">add</span><span>New session</span>
-  </button>
-  <div id="session-list" class="session-list"></div>
-  <section class="project-items" aria-label="Saved project items">
-    <div class="nav-section-title">Saved items</div>
-    <div id="project-items-list" class="project-items-list"><span class="project-items-empty">Select a project</span></div>
-  </section>
+
   <div class="sidebar-footer">
     <a href="/static/settings.html" aria-label="Settings" title="Settings">
-      <span class="material-icons" aria-hidden="true">settings</span> Settings
+      <span class="material-icons" aria-hidden="true">settings</span>
+      <span>Settings</span>
     </a>
-    <span class="version">TaarYa</span>
   </div>
 </aside>
-<dialog id="project-create-dialog" class="project-dialog">
-  <form id="project-create-form" method="dialog">
-    <h2>New research project</h2>
-    <label for="project-name">Name</label>
-    <input id="project-name" name="name" maxlength="120" required autocomplete="off">
-    <label for="project-description">Description <span>Optional</span></label>
-    <textarea id="project-description" name="description" rows="3" maxlength="2000"></textarea>
+
+<dialog id="project-create-dialog" class="project-dialog" closedby="any" aria-labelledby="project-dialog-title">
+  <div class="project-dialog-header">
+    <h2 id="project-dialog-title">New research project</h2>
+    <button type="button" class="icon-btn-sm" commandfor="project-create-dialog" command="close" aria-label="Close dialog">
+      <span class="material-icons" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <form id="project-create-form">
+    <div class="input-group">
+      <label for="project-name">Name</label>
+      <input id="project-name" type="text" name="name" maxlength="120" required autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label for="project-description">Description <span>Optional</span></label>
+      <textarea id="project-description" name="description" rows="3" maxlength="2000"></textarea>
+    </div>
     <p id="project-create-error" class="project-form-error" role="alert" hidden></p>
     <div class="project-dialog-actions">
-      <button type="button" id="project-cancel-btn">Cancel</button>
-      <button type="submit" id="project-submit-btn">Create project</button>
+      <button type="button" id="project-cancel-btn" class="btn btn-secondary" commandfor="project-create-dialog" command="close">Cancel</button>
+      <button type="submit" id="project-submit-btn" class="btn btn-primary">Create project</button>
     </div>
   </form>
 </dialog>
-

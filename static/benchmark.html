@@ -1,34 +1,59 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+  </script>
   <meta name="description" content="Inspect measured TaarYa workflow benchmark reports.">
   <title>TaarYa | Benchmark</title>
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <link rel="stylesheet" href="/static/workstation.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages/benchmark.css">
 </head>
 <body>
+<div class="app-shell">
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <a class="topbar-brand" href="/static/chat.html">
+        <img src="/static/TaarYaLogo.png" alt="" class="topbar-logo" width="22" height="22">
+        <span>TaarYa</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="topbar-workspace-label">Benchmark</span>
+      <span id="active-project-name" class="topbar-project-name">No project selected</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-status" id="system-status" role="status" aria-live="polite">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span>Checking services</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <span class="material-icons icon-light-mode" aria-hidden="true">light_mode</span>
+        <span class="material-icons icon-dark-mode" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
   <div class="app-layout">
     <div id="sidebar-mount"></div>
+
     <main class="main-content">
       <div class="report-page">
-        <header class="report-heading">
+        <header class="page-heading">
           <div>
-            <h1>Benchmark</h1>
-            <p>Measured workflow comparisons</p>
+            <h1>Benchmark Reports</h1>
+            <p>Inspect measured paired workflow comparisons and bootstrap confidence intervals</p>
           </div>
-          <div class="report-actions">
-            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
-              <span class="material-icons" aria-hidden="true">light_mode</span>
-            </button>
-            <label class="report-open" for="report-file">
-              <span class="material-icons" aria-hidden="true">folder_open</span>
-              <span>Open report</span>
-              <input class="report-file-input" id="report-file" type="file" accept="application/json,.json">
-            </label>
-          </div>
+          <label class="btn btn-primary" for="report-file">
+            <span class="material-icons" aria-hidden="true">folder_open</span>
+            <span>Open JSON report</span>
+            <input class="report-file-input" id="report-file" type="file" accept="application/json,.json">
+          </label>
         </header>
 
         <div class="report-state" id="report-state" role="status" aria-live="polite">
@@ -42,7 +67,20 @@
             <h2 id="systems-title">System results</h2>
             <div class="report-table-wrap">
               <table class="report-table">
-                <thead><tr><th>System</th><th>Scenarios</th><th>Participants</th><th>Precision@k</th><th>Recall@k</th><th>nDCG@k</th><th>Provenance</th><th>Task time</th><th>Tool latency</th><th>Dataset match</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th class="col-num">Scenarios</th>
+                    <th class="col-num">Participants</th>
+                    <th>Precision@k</th>
+                    <th>Recall@k</th>
+                    <th>nDCG@k</th>
+                    <th>Provenance</th>
+                    <th>Task time</th>
+                    <th>Tool latency</th>
+                    <th>Dataset match</th>
+                  </tr>
+                </thead>
                 <tbody id="system-rows"></tbody>
               </table>
             </div>
@@ -51,7 +89,19 @@
             <h2 id="paired-title">Paired differences</h2>
             <div class="report-table-wrap">
               <table class="report-table">
-                <thead><tr><th>Comparison</th><th>Paired scenarios</th><th>Participants</th><th>Precision@k</th><th>Recall@k</th><th>nDCG@k</th><th>Provenance</th><th>Task time</th><th>Tool latency</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Comparison</th>
+                    <th class="col-num">Paired scenarios</th>
+                    <th class="col-num">Participants</th>
+                    <th>Precision@k</th>
+                    <th>Recall@k</th>
+                    <th>nDCG@k</th>
+                    <th>Provenance</th>
+                    <th>Task time</th>
+                    <th>Tool latency</th>
+                  </tr>
+                </thead>
                 <tbody id="paired-rows"></tbody>
               </table>
             </div>
@@ -61,9 +111,10 @@
       </div>
     </main>
   </div>
-  <script src="/static/theme.js"></script>
-  <script src="/static/js/sidebar.js"></script>
-  <script src="/static/workstation.js"></script>
-  <script src="/static/benchmark.js"></script>
+</div>
+<script src="/static/theme.js"></script>
+<script src="/static/js/sidebar.js"></script>
+<script src="/static/workstation.js"></script>
+<script src="/static/benchmark.js"></script>
 </body>
 </html>

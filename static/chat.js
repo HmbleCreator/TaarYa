@@ -8,7 +8,17 @@
   const welcomeEl  = document.getElementById('welcome');
   const countEl    = document.getElementById('query-count');
   const toggleBtn  = document.getElementById('theme-toggle');
-  const welcomeTemplate = messagesEl.innerHTML;
+  const welcomeNode = welcomeEl ? welcomeEl.cloneNode(true) : null;
+
+  function showWelcome() {
+    if (!welcomeNode) {
+      messagesEl.replaceChildren();
+      return;
+    }
+    const clone = welcomeNode.cloneNode(true);
+    clone.style.display = '';
+    messagesEl.replaceChildren(clone);
+  }
 
   let chatHistory = [];
   let activeSessionId = null;
@@ -113,11 +123,15 @@
     return 'success';
   }
 
-  function iconForState(state) {
-    if (state === 'success') return '✓';
-    if (state === 'empty') return '•';
-    if (state === 'error') return '×';
-    return '○';
+  function iconNameForState(state) {
+    if (state === 'success') return 'check';
+    if (state === 'empty') return 'remove';
+    if (state === 'error') return 'close';
+    return 'more_horiz';
+  }
+
+  function iconMarkupForState(state) {
+    return `<span class="material-symbols-outlined" aria-hidden="true" style="font-size:13px">${iconNameForState(state)}</span>`;
   }
 
   function shortSourceId(value) {
@@ -236,7 +250,7 @@
       const stepHtml = `
         <details class="step" id="${stepId}">
           <summary>
-            <div class="step-icon running">${iconForState('running')}</div>
+            <div class="step-icon running">${iconMarkupForState('running')}</div>
             <div class="step-copy">
               <div class="step-label">${escapeHtml(toolName)}: ${escapeHtml(label)}</div>
               <div class="step-result">running…</div>
@@ -265,7 +279,12 @@
         const resultEl = stepEl.querySelector('.step-result');
         if (iconEl) {
           iconEl.className = `step-icon ${state}`;
-          iconEl.textContent = iconForState(state);
+          const iconSpan = document.createElement('span');
+          iconSpan.className = 'material-symbols-outlined';
+          iconSpan.setAttribute('aria-hidden', 'true');
+          iconSpan.style.fontSize = '13px';
+          iconSpan.textContent = iconNameForState(state);
+          iconEl.replaceChildren(iconSpan);
         }
         if (resultEl) {
           resultEl.className = `step-result ${state}`;
@@ -319,7 +338,7 @@
       stepsEl.insertAdjacentHTML('beforeend', `
         <details class="step" id="${stepId}">
           <summary>
-            <div class="step-icon error">${iconForState('error')}</div>
+            <div class="step-icon error">${iconMarkupForState('error')}</div>
             <div class="step-copy">
               <div class="step-label">System: agent error</div>
               <div class="step-result error">${escapeHtml(data.message || 'Unknown error')}</div>
@@ -395,7 +414,7 @@
       return `
         <details class="step" id="saved-step-${index + 1}">
           <summary>
-            <div class="step-icon ${state}">${iconForState(state)}</div>
+            <div class="step-icon ${state}">${iconMarkupForState(state)}</div>
             <div class="step-copy">
               <div class="step-label">${escapeHtml(tool.tool)}: ${escapeHtml(label)}</div>
               <div class="step-result ${state}">${escapeHtml(preview)}</div>
@@ -521,16 +540,16 @@
     if (!res.ok) throw new Error(`Sessions unavailable (${res.status})`);
     const sessions = await res.json();
     const list = document.getElementById('session-list');
-    list.innerHTML = '';
+    list.replaceChildren();
     for (const s of sessions) {
       const item = document.createElement('div');
       item.className = 'session-item' + (s.id === activeSessionId ? ' active' : '');
       item.dataset.id = s.id;
       const ago = timeAgo(new Date(s.updated_at));
       item.innerHTML = `
-            <span class="s-delete" data-id="${s.id}">✕</span>
-            <div class="s-title">${escapeHtml(s.title || 'New conversation')}</div>
-            <div class="s-time">${ago}</div>`;
+            <span class="s-title">${escapeHtml(s.title || 'New conversation')}</span>
+            <span class="s-time">${ago}</span>
+            <button type="button" class="s-delete" data-id="${s.id}" aria-label="Delete session">&times;</button>`;
       item.addEventListener('click', () => switchSession(s.id));
       item.querySelector('.s-delete').addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -549,7 +568,7 @@
     const data = await res.json();
     activeSessionId = data.session_id;
     chatHistory = [];
-    document.getElementById('chat-messages').innerHTML = welcomeTemplate;
+    showWelcome();
     await initSessions();
   }
 
@@ -558,11 +577,11 @@
     const res = await fetch(`/api/sessions/${id}/messages`);
     const messages = await res.json();
     const container = document.getElementById('chat-messages');
-    container.innerHTML = '';
+    container.replaceChildren();
     chatHistory = [];
 
     if (!messages.length) {
-      container.innerHTML = welcomeTemplate;
+      showWelcome();
     } else {
       for (const m of messages) {
         if (m.role === 'user') {
@@ -663,14 +682,14 @@
       const ra = Number(step.params.ra);
       const dec = Number(step.params.dec);
       const radius = Number(step.params.radius_deg || 0.5);
-      chips.push({ icon: '📡', label: 'Expand search radius', query: `Search again near RA=${ra}, Dec=${dec} with radius ${Math.max(radius * 2, 1).toFixed(1)} degrees` });
-      chips.push({ icon: '📄', label: 'Find related papers', query: `Find papers about stars near RA=${ra}, Dec=${dec}` });
-      chips.push({ icon: '🔍', label: 'Investigate duplicates', query: `Check whether the current star results near RA=${ra}, Dec=${dec} contain duplicate measurements` });
+      chips.push({ icon: 'radar', label: 'Expand search radius', query: `Search again near RA=${ra}, Dec=${dec} with radius ${Math.max(radius * 2, 1).toFixed(1)} degrees` });
+      chips.push({ icon: 'article', label: 'Find related papers', query: `Find papers about stars near RA=${ra}, Dec=${dec}` });
+      chips.push({ icon: 'troubleshoot', label: 'Investigate duplicates', query: `Check whether the current star results near RA=${ra}, Dec=${dec} contain duplicate measurements` });
     } else if (toolOutput.tool === 'semantic_search') {
-      chips.push({ icon: '🛰', label: 'Search catalog instead', query: 'Search the spatial catalog for interesting nearby stars instead' });
+      chips.push({ icon: 'public', label: 'Search catalog instead', query: 'Search the spatial catalog for interesting nearby stars instead' });
     }
     if (!chips.length) return '';
-    return `<div class="action-chips">${chips.map(chip => `<button class="chip-btn" data-query="${escapeHtml(chip.query)}"><span>${chip.icon}</span>${escapeHtml(chip.label)}</button>`).join('')}</div>`;
+    return `<div class="action-chips">${chips.map(chip => `<button class="chip-btn" type="button" data-query="${escapeHtml(chip.query)}"><span class="material-icons" aria-hidden="true">${chip.icon}</span><span>${escapeHtml(chip.label)}</span></button>`).join('')}</div>`;
   }
 
   function addAnswerCard(answer, toolOutputs, streamState) {
@@ -740,7 +759,7 @@
     sending = true;
     sendBtn.disabled = true;
     queryCount++;
-    countEl.textContent = `${queryCount} ${queryCount === 1 ? 'query' : 'queries'}`;
+    if (countEl) countEl.textContent = `${queryCount} ${queryCount === 1 ? 'query' : 'queries'}`;
 
     // User bubble
     addUserMsg(query);
@@ -823,7 +842,7 @@
         chatHistory.push({ role: 'assistant', content: answer });
         await initSessions();
       } catch (fallbackErr) {
-        addAIMsg(`<span style="color:var(--error);">⚠ Failed:</span> ${escapeHtml(fallbackErr.message)}`);
+        addAIMsg(`<span style="color:var(--error);"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:15px;vertical-align:-3px">error</span> Failed:</span> ${escapeHtml(fallbackErr.message)}`);
       }
     }
 
@@ -835,6 +854,7 @@
   // ─── Event Listeners ──────────────────────────────────
   sendBtn.addEventListener('click', () => send());
   inputEl.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
   });
 

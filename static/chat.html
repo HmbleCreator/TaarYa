@@ -1,126 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaarYa Research</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+  </script>
   <meta name="description" content="Explore indexed stellar catalogues and astronomy literature.">
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <link rel="stylesheet" href="/static/chat.css">
-  <link rel="stylesheet" href="/static/workstation.css">
-  <link rel="stylesheet" href="/static/research-workbench.css">
-  <style>
-    /* ── Hide ALL built-in Aladin chrome ───────────────────── */
-    #chat-aladin-container .aladin-logo-container,
-    #chat-aladin-container .aladin-widgets-toolbar,
-    #chat-aladin-container .aladin-location,
-    #chat-aladin-container .aladin-fov,
-    #chat-aladin-container .aladin-projection-control,
-    #chat-aladin-container .aladin-fullScreen-control,
-    #chat-aladin-container .aladin-status-bar { display: none !important; }
-
-    /* ── Covered-regions control (Google Maps layers style) ── */
-    .cr-control {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      z-index: 20;
-    }
-    .cr-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      background: rgba(18, 22, 30, 0.88);
-      border: 1px solid rgba(255,255,255,0.13);
-      border-radius: 8px;
-      color: var(--text-secondary, #c9d1df);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: border-color .2s, background .2s;
-      white-space: nowrap;
-    }
-    .cr-btn:hover { background: rgba(30,36,48,0.95); border-color: rgba(255,255,255,0.25); }
-    .cr-btn .material-icons { font-size: 15px; color: #a5b4fc; }
-
-    .cr-panel {
-      position: absolute;
-      bottom: 44px;
-      left: 0;
-      min-width: 230px;
-      background: rgba(14, 18, 26, 0.96);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 10px;
-      backdrop-filter: blur(12px);
-      overflow: hidden;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
-    }
-    .cr-panel-head {
-      padding: 9px 13px 7px;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--text-muted, #8899aa);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .cr-list {
-      list-style: none;
-      margin: 0;
-      padding: 4px 0;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .cr-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 13px;
-      cursor: pointer;
-      transition: background .15s;
-    }
-    .cr-item:hover { background: rgba(255,255,255,0.05); }
-    .cr-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #a3e635;
-      flex-shrink: 0;
-      box-shadow: 0 0 4px #a3e635;
-    }
-    .cr-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary, #e4e9f0);
-      flex: 1;
-    }
-    .cr-coords {
-      font-size: 10px;
-      color: var(--text-muted, #8899aa);
-      font-family: 'JetBrains Mono', monospace;
-      white-space: nowrap;
-    }
-    .cr-empty {
-      padding: 10px 13px;
-      font-size: 11px;
-      color: var(--text-muted, #8899aa);
-    }
-  </style>
+  <title>TaarYa | Research</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages/chat.css">
 </head>
 <body>
-<div class="research-shell">
-  <div class="chat-topbar">
+<div class="app-shell">
+  <header class="app-topbar">
     <div class="topbar-left">
-      <img src="/static/TaarYaLogo.png" alt="TaarYa" class="topbar-logo" id="topbar-logo">
-      <span class="topbar-title">TaarYa</span>
+      <a class="topbar-brand" href="/static/chat.html">
+        <img src="/static/TaarYaLogo.png" alt="" class="topbar-logo" width="22" height="22">
+        <span>TaarYa</span>
+      </a>
       <span class="topbar-divider" aria-hidden="true"></span>
       <span class="topbar-workspace-label">Research</span>
       <span id="active-project-name" class="topbar-project-name">No project selected</span>
-      <select id="mobile-project-select" aria-label="Select project"></select>
-      <button id="mobile-new-project" type="button" title="Create project" aria-label="Create project"><span class="material-icons" aria-hidden="true">create_new_folder</span></button>
+      <select id="mobile-project-select" class="mobile-project-select" aria-label="Select project"></select>
+      <button id="mobile-new-project" class="mobile-new-project" type="button" commandfor="project-create-dialog" command="show-modal" title="Create project" aria-label="Create project">
+        <span class="material-icons" aria-hidden="true">create_new_folder</span>
+      </button>
     </div>
     <div class="topbar-right">
       <div class="topbar-status" id="system-status" role="status" aria-live="polite">
@@ -128,103 +37,107 @@
         <span>Checking services</span>
       </div>
       <button class="theme-toggle" id="theme-toggle" type="button" title="Switch color theme" aria-label="Switch color theme">
-        <span class="material-icons">light_mode</span>
+        <span class="material-icons icon-light-mode" aria-hidden="true">light_mode</span>
+        <span class="material-icons icon-dark-mode" aria-hidden="true">dark_mode</span>
       </button>
     </div>
-  </div>
+  </header>
 
   <div class="app-layout">
     <div id="sidebar-mount"></div>
 
-    <main class="main-content">
-
-    <div class="chat-layout">
-      <div class="chat-area" aria-label="Research assistant">
-        <div class="assistant-titlebar">
-          <span>Research assistant</span>
-          <button id="assistant-new-session" type="button" title="New session" aria-label="New session"><span class="material-icons" aria-hidden="true">add_comment</span></button>
-        </div>
-        <div class="chat-messages" id="chat-messages">
-          <div class="welcome-screen" id="welcome">
-            <p class="welcome-kicker">TaarYa Research</p>
-            <h3>Ask about the sky</h3>
-            <p>Search indexed Gaia sources and astronomy papers. Results include source context and catalogue measurements.</p>
-            <div class="welcome-chips" id="suggestion-chips">
-              <button class="welcome-chip" type="button" data-query="Find stars near RA=83.8, Dec=-5.4">Stars near Orion</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="input-area">
-          <div class="input-row">
-            <input type="text" id="chat-input" aria-label="Research query" placeholder="Enter a research query or coordinates" autocomplete="off">
-            <button class="send-btn" id="chat-send" type="button" title="Send query" aria-label="Send query">
-              <span class="material-icons">arrow_upward</span>
+    <main class="main-content main-content--flush">
+      <div class="chat-layout">
+        <div class="chat-area" aria-label="Research assistant">
+          <div class="assistant-titlebar">
+            <span>Research assistant</span>
+            <button id="assistant-new-session" type="button" title="New session" aria-label="New session">
+              <span class="material-icons" aria-hidden="true">add_comment</span>
             </button>
           </div>
-          <div class="input-hint">Enter to submit. Shift+Enter for a new line.</div>
-        </div>
-      </div>
-
-      <!-- Catalog map and coverage workspace -->
-      <div class="observatory-panel open" id="observatory-panel">
-        <div class="obs-header">
-          <div class="sky-tool-tabs" aria-label="Workspace tools">
-            <span class="sky-tool-tab active">Explore</span>
-          </div>
-          <div class="sky-toolbar-controls">
-            <span class="sky-coord-readout" id="chat-sky-coords">RA --  Dec --</span>
-            <span class="sky-data-source">Gaia local catalog</span>
-          </div>
-        </div>
-
-        <div class="obs-sky-area" style="position:relative;">
-          <div id="chat-aladin-container" aria-label="Interactive sky map" style="width:100%;height:100%;"></div>
-          <!-- Sky map label removed — it's obviously a sky map -->
-          <div id="sky-map-status" class="sky-map-status" role="status" aria-live="polite">Loading catalog sources…</div>
-
-          <!-- Covered Regions control — bottom-left, like Google Maps "Layers" -->
-          <div class="cr-control" id="cr-control">
-            <div class="cr-panel" id="covered-regions-panel" hidden>
-              <div class="cr-panel-head">Covered Regions</div>
-              <ul class="cr-list" id="covered-regions-list">
-                <li class="cr-empty">Loading…</li>
-              </ul>
+          <div class="chat-messages" id="chat-messages">
+            <div class="welcome-screen" id="welcome">
+              <p class="welcome-label">TaarYa Research</p>
+              <h1>Ask about the sky</h1>
+              <p>Search indexed Gaia sources and astronomy papers. Results include source context and catalogue measurements.</p>
+              <div class="welcome-chips" id="suggestion-chips">
+                <button class="welcome-chip" type="button" data-query="Find stars near RA=83.8, Dec=-5.4">Stars near Orion</button>
+                <button class="welcome-chip" type="button" data-query="Summarize papers about Hyades open cluster binaries">Hyades binaries literature</button>
+              </div>
             </div>
-            <button class="cr-btn" id="covered-regions-btn" type="button" title="Show covered sky regions">
-              <span class="material-icons">layers</span>
-              Covered regions
-            </button>
+          </div>
+
+          <div class="input-area">
+            <div class="input-row">
+              <input type="text" id="chat-input" aria-label="Research query" placeholder="Enter a research query or coordinates" autocomplete="off">
+              <button class="send-btn" id="chat-send" type="button" title="Send query" aria-label="Send query">
+                <span class="material-icons" aria-hidden="true">arrow_upward</span>
+              </button>
+            </div>
+            <div class="input-hint">Enter to submit. Shift+Enter for a new line.</div>
           </div>
         </div>
 
-        <section class="coverage-strip" aria-label="Indexed sky coverage">
-          <div class="coverage-heading"><strong>Data coverage</strong><span id="coverage-state">Loading</span></div>
-          <div class="coverage-metrics">
-            <div><strong id="coverage-stars">-</strong><span>Stars</span></div>
-            <div><strong id="coverage-papers">-</strong><span>Papers</span></div>
-            <div><strong id="coverage-regions">-</strong><span>Regions</span></div>
+        <section class="observatory-panel open" id="observatory-panel" aria-label="Catalog map and coverage">
+          <div class="obs-header">
+            <div class="sky-tool-tabs">
+              <span class="sky-tool-tab active">Sky view</span>
+            </div>
+            <div class="sky-toolbar-controls">
+              <span class="sky-coord-readout" id="chat-sky-coords">RA --  Dec --</span>
+              <span class="sky-data-source">Gaia local catalog</span>
+            </div>
           </div>
-          <div id="coverage-summary" class="coverage-summary">Checking indexed sky regions…</div>
+
+          <div class="obs-sky-area">
+            <div id="chat-aladin-container" aria-label="Interactive sky map" style="width:100%;height:100%;"></div>
+            <div id="sky-map-status" class="sky-map-status" role="status" aria-live="polite">Loading catalog sources…</div>
+
+            <div class="cr-control" id="cr-control">
+              <div class="cr-panel" id="covered-regions-panel" hidden>
+                <div class="cr-panel-head">Covered Regions</div>
+                <ul class="cr-list" id="covered-regions-list">
+                  <li class="cr-empty">Loading…</li>
+                </ul>
+              </div>
+              <button class="cr-btn" id="covered-regions-btn" type="button" title="Show covered sky regions">
+                <span class="material-icons" aria-hidden="true">layers</span>
+                <span>Covered regions</span>
+              </button>
+            </div>
+          </div>
+
+          <section class="coverage-strip" aria-label="Indexed sky coverage">
+            <div class="coverage-heading"><strong>Data coverage</strong><span id="coverage-state">Loading</span></div>
+            <div class="coverage-metrics">
+              <div><strong id="coverage-stars">-</strong><span>Stars</span></div>
+              <div><strong id="coverage-papers">-</strong><span>Papers</span></div>
+              <div><strong id="coverage-regions">-</strong><span>Regions</span></div>
+            </div>
+            <div id="coverage-summary" class="coverage-summary">Checking indexed sky regions…</div>
+          </section>
+
+          <div class="obs-controls">
+            <div class="obs-controls-head">
+              <div class="obs-controls-label">Quick Navigate</div>
+              <button id="save-current-region" type="button" title="Save selected region to this project">
+                <span class="material-icons" aria-hidden="true">bookmark_add</span>
+                <span>Save region</span>
+              </button>
+            </div>
+            <div class="obs-quick-locs">
+              <button class="obs-loc-chip" type="button" data-ra="83.82" data-dec="-5.39" data-fov="2">Orion</button>
+              <button class="obs-loc-chip" type="button" data-ra="56.87" data-dec="24.11" data-fov="3">Pleiades</button>
+              <button class="obs-loc-chip" type="button" data-ra="66.75" data-dec="15.96" data-fov="5">Hyades</button>
+              <button class="obs-loc-chip" type="button" data-ra="266.4" data-dec="-29.0" data-fov="10">Galactic center</button>
+            </div>
+          </div>
         </section>
-
-        <div class="obs-controls">
-          <div class="obs-controls-head"><div class="obs-controls-label">Quick Navigate</div><button id="save-current-region" type="button" title="Save selected region to this project"><span class="material-icons" aria-hidden="true">bookmark_add</span><span>Save region</span></button></div>
-          <div class="obs-quick-locs">
-            <button class="obs-loc-chip" type="button" data-ra="83.82" data-dec="-5.39" data-fov="2">Orion</button>
-            <button class="obs-loc-chip" type="button" data-ra="56.87" data-dec="24.11" data-fov="3">Pleiades</button>
-            <button class="obs-loc-chip" type="button" data-ra="66.75" data-dec="15.96" data-fov="5">Hyades</button>
-            <button class="obs-loc-chip" type="button" data-ra="266.4" data-dec="-29.0" data-fov="10">Galactic center</button>
-          </div>
-        </div>
-
       </div>
-    </div>
-  </main>
-</div>
+    </main>
+  </div>
 </div>
 
-<!-- Scripts -->
 <script src="/static/taarya-api.js"></script>
 <script src="/static/js/local-sky-map.js"></script>
 <script src="/static/chat.js"></script>

@@ -1,0 +1,29 @@
+\begin{tikzpicture}
+\begin{axis}[
+    ybar stacked,
+    width=0.85\textwidth,
+    height=6.5cm,
+    bar width=18pt,
+    ylabel={Number of queries},
+    symbolic x coords={Spatial, Semantic, Discovery, Hybrid},
+    xtick=data,
+    x tick label style={font=\small},
+    ymin=0, ymax=18,
+    ytick={0,2,4,6,8,10,12,14,16},
+    legend style={at={(0.5,-0.22)}, anchor=north, legend columns=3, font=\small},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, anchor=south},
+    enlarge x limits=0.25,
+    area legend,
+    cycle list={
+        {fill=green!60!black, draw=green!40!black},
+        {fill=yellow!80!orange, draw=yellow!60!orange},
+        {fill=red!60, draw=red!40}
+    },
+]
+\expandafter\addplot\expandafter coordinates\expandafter{\benchPassedCoords};
+\expandafter\addplot\expandafter coordinates\expandafter{\benchPartialCoords};
+\expandafter\addplot\expandafter coordinates\expandafter{\benchFailedCoords};
+\legend{Passed, Partial, Failed}
+\end{axis}
+\end{tikzpicture}

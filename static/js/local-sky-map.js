@@ -246,11 +246,14 @@
     if (!crBtn || !crPanel || !crList) return;
 
     if (!regions || !regions.length) {
-      crList.innerHTML = '<li class="cr-empty">No indexed regions in database.</li>';
+      const empty = document.createElement('li');
+      empty.className = 'cr-empty';
+      empty.textContent = 'No indexed regions in database.';
+      crList.replaceChildren(empty);
       return;
     }
 
-    crList.innerHTML = '';
+    crList.replaceChildren();
     regions.forEach((r, i) => {
       const name  = r.name || r.region_name || ('Region ' + (i + 1));
       const ra    = Number(r.ra  || r.center_ra  || 0);

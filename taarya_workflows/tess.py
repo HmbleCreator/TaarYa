@@ -27,7 +27,7 @@ from .core import (
     rate,
     wilson,
 )
-import taarya_td_harness as td
+from . import td_harness as td
 
 
 class TessTransitWorkflow(Workflow):

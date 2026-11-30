@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.92\textwidth,
+    height=7cm,
+    bar width=8pt,
+    ylabel={Score},
+    symbolic x coords={Spatial-Only, Semantic-Only, {Hybrid (no graph)}, {Full Hybrid}},
+    xtick=data,
+    x tick label style={font=\footnotesize, rotate=20, anchor=east},
+    ymin=0, ymax=0.85,
+    ytick={0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8},
+    legend style={at={(0.5,-0.30)}, anchor=north, legend columns=3, font=\small},
+    enlarge x limits=0.2,
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, rotate=90, anchor=west},
+    area legend,
+]
+\addplot[fill=blue!50, draw=blue!70] coordinates {(Spatial-Only,0.433) ({Hybrid (no graph)},0.633) ({Full Hybrid},0.433)};
+\addplot[fill=orange!60, draw=orange!80] coordinates {(Spatial-Only,0.502) ({Hybrid (no graph)},0.669) ({Full Hybrid},0.502)};
+\addplot[fill=green!50!black, draw=green!30!black] coordinates {(Spatial-Only,0.437) ({Hybrid (no graph)},0.645) ({Full Hybrid},0.426)};
+\legend{P@10, MRR, nDCG@10}
+\end{axis}
+\end{tikzpicture}

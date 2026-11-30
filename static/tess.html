@@ -1,41 +1,73 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+  </script>
   <meta name="description" content="Screen public TESS light curves and inspect archive provenance.">
   <title>TaarYa | TESS</title>
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <link rel="stylesheet" href="/static/workstation.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages/tess.css">
 </head>
 <body>
+<div class="app-shell">
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <a class="topbar-brand" href="/static/chat.html">
+        <img src="/static/TaarYaLogo.png" alt="" class="topbar-logo" width="22" height="22">
+        <span>TaarYa</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="topbar-workspace-label">TESS Screening</span>
+      <span id="active-project-name" class="topbar-project-name">No project selected</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-status" id="system-status" role="status" aria-live="polite">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span>Checking services</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" title="Switch color theme" aria-label="Switch color theme">
+        <span class="material-icons icon-light-mode" aria-hidden="true">light_mode</span>
+        <span class="material-icons icon-dark-mode" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
   <div class="app-layout">
     <div id="sidebar-mount"></div>
+
     <main class="main-content">
       <div class="tess-page">
-        <header class="tess-heading">
+        <header class="page-heading">
           <div>
             <h1>TESS light curves</h1>
-            <p>Public MAST SPOC products · bounded BLS screening</p>
+            <p>Public MAST SPOC products and bounded Box Least Squares screening</p>
           </div>
-          <button class="theme-toggle" id="theme-toggle" type="button" title="Switch color theme" aria-label="Switch color theme">
-            <span class="material-icons" aria-hidden="true">light_mode</span>
-          </button>
         </header>
 
         <form class="tess-form" id="tess-form">
-          <label for="tic-id">TIC identifier</label>
-          <input id="tic-id" name="tic_id" type="text" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" autocomplete="off" required>
-          <label for="tess-sectors">Sectors <span>(optional, up to 5)</span></label>
-          <input id="tess-sectors" name="sectors" type="text" inputmode="numeric" placeholder="For example: 6, 32, 98" autocomplete="off">
-          <button class="tess-submit" id="tess-submit" type="submit">
+          <div class="input-group">
+            <label for="tic-id">TIC identifier</label>
+            <input id="tic-id" name="tic_id" type="text" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" autocomplete="off" required>
+          </div>
+          <div class="input-group">
+            <label for="tess-sectors">Sectors <span>(optional, up to 5)</span></label>
+            <input id="tess-sectors" name="sectors" type="text" inputmode="numeric" placeholder="For example: 6, 32, 98" autocomplete="off">
+          </div>
+          <button class="btn btn-primary" id="tess-submit" type="submit">
             <span class="material-icons" aria-hidden="true">query_stats</span>
-            <span>Search MAST and screen</span>
+            <span>Search MAST &amp; Screen</span>
           </button>
         </form>
 
         <p class="tess-caveat">A BLS peak is a screening signal, not a planet validation. This workflow does not rule out eclipsing binaries, blended sources, stellar variability, or instrumental effects. PDCSAP systematics correction can also suppress astrophysical variability; inspect SAP or pixel-level data before drawing conclusions.</p>
+
         <div class="tess-state" id="tess-state" role="status" aria-live="polite">
           <strong id="tess-state-message">No analysis run.</strong>
           <span id="tess-state-help">Enter a TIC identifier to query public MAST products and screen for periodic transit-like signals.</span>
@@ -45,9 +77,9 @@
           <div class="tess-result-heading">
             <div>
               <h2 id="tess-result-title">Candidate signal</h2>
-              <span class="tess-status" id="tess-status">Unvalidated candidate signal</span>
+              <span class="status-pill" data-state="warn" id="tess-status">Unvalidated candidate signal</span>
             </div>
-            <p id="tess-target"></p>
+            <p class="mono" id="tess-target"></p>
           </div>
           <dl class="tess-metrics" id="tess-metrics"></dl>
           <figure class="tess-plot">
@@ -68,8 +100,10 @@
       </div>
     </main>
   </div>
-  <script src="/static/theme.js"></script>
-  <script src="/static/js/sidebar.js"></script>
-  <script src="/static/tess.js"></script>
+</div>
+<script src="/static/theme.js"></script>
+<script src="/static/js/sidebar.js"></script>
+<script src="/static/workstation.js"></script>
+<script src="/static/tess.js"></script>
 </body>
 </html>

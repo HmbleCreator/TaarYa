@@ -1,0 +1,543 @@
+/* ==========================================================================
+   TaarYa Shared UI Components (Tokens-Only, Zero Raw Hex, Flat Surface Step)
+   ========================================================================== */
+
+@layer components {
+  /* ── Page Heading ── */
+  .page-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ty-p-space-4);
+    padding-bottom: var(--ty-p-space-4);
+    margin-bottom: var(--ty-p-space-5);
+    border-bottom: 1px solid var(--ty-border);
+  }
+
+  .page-heading h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ty-text-1);
+    line-height: 1.25;
+  }
+
+  .page-heading p {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ty-text-3);
+  }
+
+  /* ── Panels & Cards ── */
+  .panel,
+  .card {
+    background: var(--ty-card-bg);
+    border: 1px solid var(--ty-card-border);
+    border-radius: var(--ty-card-radius);
+    padding: var(--ty-p-space-4);
+  }
+
+  .panel-header,
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ty-p-space-2);
+    margin-bottom: var(--ty-p-space-3);
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ty-text-1);
+  }
+
+  .panel-meta {
+    font-size: 12px;
+    color: var(--ty-text-3);
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: var(--ty-btn-radius);
+    border: 1px solid var(--ty-border-strong);
+    background: var(--ty-btn-secondary-bg);
+    color: var(--ty-btn-secondary-fg);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.14s var(--ty-p-ease), border-color 0.14s var(--ty-p-ease), color 0.14s var(--ty-p-ease);
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--ty-bg-hover);
+    border-color: var(--ty-text-3);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn .material-icons {
+    font-size: 16px;
+  }
+
+  .btn-primary {
+    background: var(--ty-btn-primary-bg);
+    border-color: var(--ty-btn-primary-bg);
+    color: var(--ty-btn-primary-fg);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ty-btn-primary-bg) 88%, var(--ty-text-1));
+    border-color: color-mix(in srgb, var(--ty-btn-primary-bg) 88%, var(--ty-text-1));
+  }
+
+  .btn-secondary {
+    background: var(--ty-bg-surface);
+    border-color: var(--ty-border-strong);
+    color: var(--ty-text-1);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ty-text-2);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--ty-bg-hover);
+    color: var(--ty-text-1);
+  }
+
+  /* ── Forms & Inputs ── */
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ty-p-space-3);
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .input-group label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ty-text-2);
+  }
+
+  .input-group label span {
+    font-weight: 400;
+    color: var(--ty-text-3);
+  }
+
+  :where(input[type="text"], input[type="number"], input[type="search"], select, textarea) {
+    height: 36px;
+    padding: 0 10px;
+    background: var(--ty-input-bg);
+    border: 1px solid var(--ty-input-border);
+    border-radius: var(--ty-p-radius-sm);
+    color: var(--ty-input-fg);
+    font-size: 13px;
+  }
+
+  textarea {
+    height: auto;
+    padding: 8px 10px;
+    resize: vertical;
+  }
+
+  :where(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--ty-accent);
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-bottom: 1px solid var(--ty-border);
+    margin-bottom: var(--ty-p-space-4);
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--ty-text-3);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .tab:hover {
+    color: var(--ty-text-1);
+  }
+
+  .tab.active,
+  .tab[aria-selected="true"] {
+    color: var(--ty-text-1);
+    border-bottom-color: var(--ty-accent);
+  }
+
+  .tab .material-icons {
+    font-size: 16px;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* ── Dense Scientific Data Tables ── */
+  .report-table-wrap,
+  .data-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-base);
+  }
+
+  .report-table,
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .report-table th,
+  .data-table th {
+    padding: 9px 12px;
+    text-align: left;
+    background: var(--ty-table-head-bg);
+    border-bottom: 1px solid var(--ty-border);
+    color: var(--ty-text-2);
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .report-table td,
+  .data-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--ty-border);
+    color: var(--ty-text-1);
+    vertical-align: top;
+  }
+
+  .report-table tbody tr:last-child td,
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .report-table tbody tr:hover td,
+  .data-table tbody tr:hover td {
+    background: var(--ty-table-row-hover);
+  }
+
+  .report-number,
+  .col-num {
+    text-align: right;
+    font-family: var(--ty-p-font-data);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ── Status Badges & Pills ── */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: var(--ty-p-radius-sm);
+    border: 1px solid var(--ty-border);
+    background: var(--ty-bg-surface);
+    color: var(--ty-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ty-p-radius-full);
+    background: currentColor;
+  }
+
+  .status-pill[data-state="ok"],
+  .status-pill[data-state="ready"],
+  .status-pill[data-state="running"] {
+    color: var(--ty-positive);
+    background: var(--ty-positive-soft);
+    border-color: color-mix(in srgb, var(--ty-positive) 35%, transparent);
+  }
+
+  .status-pill[data-state="warn"],
+  .status-pill[data-state="degraded"] {
+    color: var(--ty-warning);
+    background: var(--ty-warning-soft);
+    border-color: color-mix(in srgb, var(--ty-warning) 35%, transparent);
+  }
+
+  .status-pill[data-state="error"] {
+    color: var(--ty-negative);
+    background: var(--ty-negative-soft);
+    border-color: color-mix(in srgb, var(--ty-negative) 35%, transparent);
+  }
+
+  /* ── State Feedback Boxes (Empty, Loading, Error) ── */
+  .state-box,
+  .report-state,
+  .tess-state {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--ty-p-space-4);
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-md);
+    background: var(--ty-bg-base);
+    color: var(--ty-text-2);
+    font-size: 13px;
+  }
+
+  .state-box[data-state="error"],
+  .report-state[data-state="error"],
+  .tess-state[data-state="error"] {
+    border-color: color-mix(in srgb, var(--ty-negative) 45%, transparent);
+    background: var(--ty-negative-soft);
+    color: var(--ty-text-1);
+  }
+
+  .state-box[data-state="loading"],
+  .report-state[data-state="loading"],
+  .tess-state[data-state="loading"] {
+    border-color: var(--ty-accent-border);
+  }
+
+  .ty-spinner {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ty-accent-soft);
+    border-top-color: var(--ty-accent);
+    border-radius: var(--ty-p-radius-full);
+    animation: ty-spin 0.7s linear infinite;
+  }
+
+  .ty-state-center {
+    padding: var(--ty-p-space-6) var(--ty-p-space-4);
+    text-align: center;
+    color: var(--ty-text-3);
+    font-size: 13px;
+  }
+
+  /* ── Star & Paper Render Cards (Shared TaarYa.render helpers) ── */
+  .ty-star-card,
+  .ty-paper-card {
+    padding: 12px 14px;
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-md);
+    background: var(--ty-bg-base);
+    margin-bottom: var(--ty-p-space-2);
+    transition: border-color 0.14s var(--ty-p-ease);
+  }
+
+  .ty-star-card:hover,
+  .ty-paper-card:hover {
+    border-color: var(--ty-border-strong);
+  }
+
+  .ty-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ty-card-id {
+    font-family: var(--ty-p-font-data);
+    font-size: 12px;
+    color: var(--ty-text-1);
+  }
+
+  .ty-card-sub {
+    font-size: 12px;
+    color: var(--ty-text-2);
+    margin-top: 2px;
+  }
+
+  .ty-card-metric {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .ty-card-mag {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ty-text-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ty-card-meta {
+    font-size: 11px;
+    color: var(--ty-text-3);
+  }
+
+  .ty-paper-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ty-text-1);
+    line-height: 1.4;
+  }
+
+  .ty-paper-abstract {
+    font-size: 12px;
+    color: var(--ty-text-2);
+    margin-top: 6px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ty-tag-row {
+    margin-top: 6px;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .ty-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: var(--ty-p-radius-xs);
+    background: var(--ty-bg-raised);
+    color: var(--ty-text-2);
+    border: 1px solid var(--ty-border);
+  }
+
+  /* ── Declarative Project Creation Dialog ── */
+  .project-dialog {
+    padding: 0;
+    width: min(440px, calc(100vw - 32px));
+    border: 1px solid var(--ty-border-strong);
+    border-radius: var(--ty-p-radius-md);
+    background: var(--ty-bg-base);
+    color: var(--ty-text-1);
+  }
+
+  .project-dialog::backdrop {
+    background: var(--ty-dialog-backdrop);
+  }
+
+  .project-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--ty-p-space-4) var(--ty-p-space-5);
+    border-bottom: 1px solid var(--ty-border);
+  }
+
+  .project-dialog-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .project-dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ty-p-space-3);
+    padding: var(--ty-p-space-5);
+  }
+
+  .project-form-error {
+    color: var(--ty-negative);
+    font-size: 12px;
+  }
+
+  .project-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ty-p-space-2);
+    margin-top: var(--ty-p-space-2);
+  }
+
+  /* ── Toasts ── */
+  .ty-toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 900;
+    max-width: 360px;
+    width: calc(100vw - 40px);
+  }
+
+  .ty-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--ty-bg-raised);
+    border: 1px solid var(--ty-border-strong);
+    border-left: 3px solid var(--ty-accent);
+    border-radius: var(--ty-p-radius-sm);
+    color: var(--ty-text-1);
+    font-size: 13px;
+  }
+
+  .ty-toast[data-type="success"] { border-left-color: var(--ty-positive); }
+  .ty-toast[data-type="warning"] { border-left-color: var(--ty-warning); }
+  .ty-toast[data-type="error"] { border-left-color: var(--ty-negative); }
+
+  .ty-toast-close {
+    margin-left: auto;
+    background: transparent;
+    border: 0;
+    color: var(--ty-text-3);
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes ty-spin {
+  to { transform: rotate(360deg); }
+}

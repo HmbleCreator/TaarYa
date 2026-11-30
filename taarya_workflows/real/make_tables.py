@@ -95,6 +95,6 @@ def build_tex(results: dict, out_dir) -> list:
 
 
 if __name__ == "__main__":
-    import argparse; ap = argparse.ArgumentParser(); ap.add_argument("--results", default="results"); ap.add_argument("--out", default="tables"); a = ap.parse_args()
+    import argparse; ap = argparse.ArgumentParser(); ap.add_argument("--results", default="results"); ap.add_argument("--out", default="TaarYa_Paper/tables"); a = ap.parse_args()
     res = {p.stem: json.loads(p.read_text()) for p in Path(a.results).glob("*.json") if p.stem in ("membership", "retrieval", "toi", "counts", "benchmark")}
     print(build_tex(res, a.out))

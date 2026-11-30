@@ -1,7 +1,7 @@
 import json, re, numpy as np, pandas as pd
 from taarya_workflows.real import run_real_eval as R, make_tables as T
-from taarya_workflows.tests.test_cluster_retrieval import world
-from taarya_workflows.tests.test_real import _synthetic_table
+from tests.test_cluster_retrieval import world
+from tests.test_real import _synthetic_table
 
 def _results():
     rng = np.random.default_rng(0); s, g = world(rng, n_clusters=3, n_mem=200, n_field=2000)

@@ -28,6 +28,8 @@ def strip_tex(src: str) -> list:
         if skip is None:
             line = re.sub(r"(?<!\\)%.*$", "", line)
             line = re.sub(r"\\(?:cite[a-z]*|citep|citet|ref|eqref|label|url|doi|input|include|bibliography|bibliographystyle|newcommand|href)\*?(?:\[[^\]]*\])*\{[^}]*\}(?:\{[^}]*\})?", " ", line)
+            line = re.sub(r"\[orcid=[0-9\-X]+\]", " ", line)                                              # cas-sc author ORCID metadata
+            line = re.sub(r"\\(?:h|v)badness\s*=\s*\d+", " ", line)                                        # TeX box-badness threshold
             line = re.sub(r"\b(?:Table|Figure|Section|Eq\.?|Equation|Appendix)~?\s*\d+(?:\.\d+)*", " ", line)      # structural numbers
             line = re.sub(r"\\includegraphics(?:\[[^\]]*\])?", " ", line)
             out.append((i, line))

@@ -1,0 +1,159 @@
+/* ==========================================================================
+   TaarYa Design Tokens (3-Layer Architecture: Primitive -> Semantic -> Component)
+   Matches static/design-tokens.json ("data-terminal" direction).
+   ========================================================================== */
+
+@layer reset, base, components, page;
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Layer 1: Primitive Palette & Scale ── */
+  --ty-p-obsidian-950: #131217;
+  --ty-p-obsidian-900: #171719;
+  --ty-p-obsidian-850: #19191c;
+  --ty-p-obsidian-800: #212023;
+  --ty-p-obsidian-750: #28272b;
+  --ty-p-obsidian-700: #222224;
+  --ty-p-obsidian-600: #323236;
+  --ty-p-obsidian-400: #6e6f76;
+  --ty-p-obsidian-300: #a2a2a8;
+  --ty-p-obsidian-100: #ebeaea;
+
+  --ty-p-slate-50:  #f4f5f7;
+  --ty-p-slate-100: #eaedf1;
+  --ty-p-slate-200: #dde1e7;
+  --ty-p-slate-300: #c5cbd4;
+  --ty-p-slate-500: #5b6270;
+  --ty-p-slate-700: #323741;
+  --ty-p-slate-900: #16181d;
+  --ty-p-white:     #ffffff;
+  --ty-p-sky-canvas: #111318;
+
+  --ty-p-cobalt-400: #4a8ad6;
+  --ty-p-cobalt-600: #2563b8;
+  --ty-p-teal-400:   #44a282;
+  --ty-p-teal-600:   #1f7a5c;
+  --ty-p-amber-400:  #d9a441;
+  --ty-p-amber-600:  #9e6f14;
+  --ty-p-crimson-400:#e5566f;
+  --ty-p-crimson-600:#c2354e;
+
+  --ty-p-font-sans: "Public Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ty-p-font-data: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+
+  --ty-p-radius-xs: 3px;
+  --ty-p-radius-sm: 4px;
+  --ty-p-radius-md: 6px;
+  --ty-p-radius-lg: 8px;
+  --ty-p-radius-full: 9999px;
+
+  --ty-p-space-1: 4px;
+  --ty-p-space-2: 8px;
+  --ty-p-space-3: 12px;
+  --ty-p-space-4: 16px;
+  --ty-p-space-5: 20px;
+  --ty-p-space-6: 24px;
+  --ty-p-space-8: 32px;
+
+  --ty-p-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+
+  /* ── Layer 2: Semantic Tokens (light-dark resolves against color-scheme) ── */
+  --ty-bg-deep:     light-dark(var(--ty-p-slate-50), var(--ty-p-obsidian-900));
+  --ty-bg-base:     light-dark(var(--ty-p-white), var(--ty-p-obsidian-950));
+  --ty-bg-surface:  light-dark(var(--ty-p-white), var(--ty-p-obsidian-850));
+  --ty-bg-raised:   light-dark(var(--ty-p-slate-100), var(--ty-p-obsidian-800));
+  --ty-bg-hover:    light-dark(var(--ty-p-slate-100), var(--ty-p-obsidian-750));
+  --ty-bg-viewport: var(--ty-p-sky-canvas);
+
+  --ty-text-1: light-dark(var(--ty-p-slate-900), var(--ty-p-obsidian-100));
+  --ty-text-2: light-dark(var(--ty-p-slate-700), var(--ty-p-obsidian-300));
+  --ty-text-3: light-dark(var(--ty-p-slate-500), var(--ty-p-obsidian-400));
+
+  --ty-border:        light-dark(var(--ty-p-slate-200), var(--ty-p-obsidian-700));
+  --ty-border-strong: light-dark(var(--ty-p-slate-300), var(--ty-p-obsidian-600));
+
+  --ty-accent:        light-dark(var(--ty-p-cobalt-600), var(--ty-p-cobalt-400));
+  --ty-accent-soft:   color-mix(in srgb, var(--ty-accent) 14%, transparent);
+  --ty-accent-border: color-mix(in srgb, var(--ty-accent) 42%, transparent);
+
+  --ty-positive:      light-dark(var(--ty-p-teal-600), var(--ty-p-teal-400));
+  --ty-positive-soft: color-mix(in srgb, var(--ty-positive) 14%, transparent);
+  --ty-warning:       light-dark(var(--ty-p-amber-600), var(--ty-p-amber-400));
+  --ty-warning-soft:  color-mix(in srgb, var(--ty-warning) 15%, transparent);
+  --ty-negative:      light-dark(var(--ty-p-crimson-600), var(--ty-p-crimson-400));
+  --ty-negative-soft: color-mix(in srgb, var(--ty-negative) 14%, transparent);
+
+  /* ── Layer 3: Component Tokens ── */
+  --ty-sidebar-w: 244px;
+  --ty-sidebar-collapsed-w: 60px;
+  --ty-topbar-h: 48px;
+
+  --ty-sidebar-bg: var(--ty-bg-base);
+  --ty-sidebar-border: var(--ty-border);
+  --ty-topbar-bg: var(--ty-bg-base);
+  --ty-topbar-border: var(--ty-border);
+
+  --ty-card-bg: var(--ty-bg-base);
+  --ty-card-border: var(--ty-border);
+  --ty-card-radius: var(--ty-p-radius-md);
+
+  --ty-btn-radius: var(--ty-p-radius-sm);
+  --ty-btn-primary-bg: var(--ty-accent);
+  --ty-btn-primary-fg: var(--ty-p-white);
+  --ty-btn-secondary-bg: var(--ty-bg-raised);
+  --ty-btn-secondary-fg: var(--ty-text-1);
+
+  --ty-input-bg: var(--ty-bg-surface);
+  --ty-input-border: var(--ty-border-strong);
+  --ty-input-fg: var(--ty-text-1);
+
+  --ty-table-head-bg: var(--ty-bg-raised);
+  --ty-table-row-hover: var(--ty-bg-hover);
+  --ty-dialog-backdrop: rgba(12, 13, 16, 0.72);
+
+  /* ── Compatibility Aliases (for inline script token reads) ── */
+  --bg-deep: var(--ty-bg-deep);
+  --bg-base: var(--ty-bg-base);
+  --bg-surface: var(--ty-bg-surface);
+  --bg-raised: var(--ty-bg-raised);
+  --bg-hover: var(--ty-bg-hover);
+  --bg-surface-hover: var(--ty-bg-hover);
+  --bg-primary: var(--ty-bg-deep);
+  --bg-secondary: var(--ty-bg-base);
+  --bg-tertiary: var(--ty-bg-raised);
+  --panel-bg: var(--ty-bg-base);
+  --panel-bg-strong: var(--ty-bg-surface);
+  --panel-border: var(--ty-border);
+  --panel-border-strong: var(--ty-border-strong);
+  --panel-text: var(--ty-text-1);
+  --panel-text-secondary: var(--ty-text-2);
+  --panel-text-muted: var(--ty-text-3);
+  --text-primary: var(--ty-text-1);
+  --text-secondary: var(--ty-text-2);
+  --text-tertiary: var(--ty-text-3);
+  --text-muted: var(--ty-text-3);
+  --text-dim: var(--ty-text-3);
+  --accent: var(--ty-accent);
+  --accent-soft: var(--ty-accent-soft);
+  --border: var(--ty-border);
+  --border-hover: var(--ty-border-strong);
+  --success: var(--ty-positive);
+  --warning: var(--ty-warning);
+  --error: var(--ty-negative);
+  --font: var(--ty-p-font-sans);
+  --font-data: var(--ty-p-font-data);
+  --radius-sm: var(--ty-p-radius-sm);
+  --radius-md: var(--ty-p-radius-md);
+  --radius-lg: var(--ty-p-radius-lg);
+  --sidebar-w: var(--ty-sidebar-w);
+  --ease: var(--ty-p-ease);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}

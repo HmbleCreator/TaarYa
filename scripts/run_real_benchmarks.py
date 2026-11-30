@@ -66,7 +66,9 @@ def main():
     edges_path = ROOT / "cluster_cones" / "edges_cone.csv"
     gold_path = ROOT / "cluster_cones" / "gold.csv"
     tois_path = ROOT / "data" / "tess_cache" / "nasa_tois.csv"
-    nb_path = ROOT / "toi_nb.json"
+    nb_path = ROOT / "data" / "tess_cache" / "toi_nb.json"
+    if not nb_path.exists():
+        nb_path = ROOT / "toi_nb.json"
 
     # 1. Membership Audit
     mem_res = run_membership_audit(stars_path, edges_path, gold_path)

@@ -1,10 +1,10 @@
 """
 One command regenerates every real-data number in the paper.
 
-  python -m taarya_workflows.real.run_real_eval --cones cluster_cones --toi-cache toi_nb.json --toi-n 500 --out results
+  python -m taarya_workflows.real.run_real_eval --cones cluster_cones --toi-cache data/tess_cache/toi_nb.json --toi-n 500 --out results
 
 Writes results/{membership,retrieval,toi}.json and results/summary.json (code hash, git commit, package versions, UTC,
-input-manifest hash). Then:  python -m taarya_workflows.real.make_tables --results results --out tables
+input-manifest hash). Then:  python -m taarya_workflows.real.make_tables --results results --out TaarYa_Paper/tables
 `evaluate_all` is pure (no network, no files) so it is unit-tested; main() does the IO.
 """
 from __future__ import annotations

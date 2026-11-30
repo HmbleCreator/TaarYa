@@ -194,14 +194,6 @@ async def root():
     return RedirectResponse(url="/static/chat.html")
 
 
-@app.get("/static/dashboard.html")
-@app.get("/static/explore.html")
-async def legacy_dashboard():
-    """Route retired dashboard and standalone sky screens to the workbench."""
-    return RedirectResponse(url="/static/chat.html")
-
-
-# Keep explicit app routes ahead of the static mount for legacy redirects.
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

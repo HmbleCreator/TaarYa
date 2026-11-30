@@ -1,0 +1,17 @@
+\begin{tikzpicture}[
+    node distance=2.8cm and 3.5cm,
+    every node/.style={font=\small},
+    entity/.style={rectangle, rounded corners=4pt, draw=black, thick, minimum width=2.2cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+    rel/.style={->, thick, >=stealth, font=\footnotesize},
+]
+    \node[entity, fill=blue!15] (star) {Star\\\footnotesize(\nStarNodes{})};
+    \node[entity, fill=green!15, right=of star] (cluster) {Cluster\\\footnotesize(\nClusterNodes{})};
+    \node[entity, fill=orange!15, below=of star] (paper) {Paper\\\footnotesize(\nPaperNodes{})};
+    \node[entity, fill=red!12, below=of cluster] (alert) {Alert};
+
+    \draw[rel] (star) -- node[above] {\texttt{MEMBER\_OF}} node[below] {\footnotesize \nMemberOfEdges{}} (cluster);
+    \draw[rel] (paper) -- node[right, xshift=2pt] {\texttt{MENTIONED\_IN}} node[left, xshift=-2pt] {\footnotesize \nMentionedInEdges{}} (star);
+    \draw[rel] (paper) -- node[pos=0.7, above] {\texttt{COVERS}} node[pos=0.7, below] {\footnotesize \nCoversEdges{}} (cluster);
+    \draw[rel] (alert) -- node[pos=0.3, above] {\texttt{NEAR\_ALERT}} (star);
+    \draw[rel] (paper) to [out=160, in=200, looseness=6] node[left] {\texttt{CITES}} (paper);
+\end{tikzpicture}

@@ -1,305 +1,144 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaarYa — Settings</title>
-  <link rel="stylesheet" href="/static/workstation.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <style>
-    /* ── Settings-only layout — tokens come from workstation.css ── */
-    .s-topbar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 48px;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-base);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .s-back {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 4px 0;
-      transition: color .15s;
-    }
-    .s-back:hover { color: var(--text-primary); text-decoration: none; }
-    .s-back .material-icons { font-size: 17px; }
-    .s-topbar-sep { color: var(--text-dim); font-size: 13px; }
-    .s-topbar-page { font-size: 13px; color: var(--text-primary); }
-    .s-topbar-spacer { flex: 1; }
-    .s-theme-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-muted);
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      border-radius: var(--radius-sm);
-      transition: color .15s, background .15s;
-    }
-    .s-theme-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
-    .s-theme-btn .material-icons { font-size: 18px; }
-
-    .s-body {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 36px 24px 80px;
-    }
-
-    /* Sections: no card chrome — just a label + ruled rows */
-    .s-section { margin-bottom: 40px; }
-    .s-section-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    /* Health: inline bordered grid */
-    .s-health-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-    .s-health-cell {
-      padding: 16px 18px;
-      border-right: 1px solid var(--border);
-    }
-    .s-health-cell:last-child { border-right: none; }
-    .s-health-name {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .s-health-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .s-health-val {
-      font-size: 22px;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
-      color: var(--text-primary);
-      line-height: 1;
-      margin-bottom: 3px;
-    }
-    .s-health-unit {
-      font-size: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* Pipeline rows: flat, separated by hairlines */
-    .s-pipeline {
-      display: flex;
-      align-items: center;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-    }
-    .s-pipeline:last-of-type { border-bottom: none; }
-    .s-pipeline-info { flex: 1; min-width: 0; }
-    .s-pipeline-name { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
-    .s-pipeline-desc { font-size: 11px; color: var(--text-muted); }
-
-    .s-pill {
-      font-size: 10px;
-      font-weight: 500;
-      padding: 3px 9px;
-      border-radius: 20px;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .s-pill-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-    .s-pill-idle    { background: var(--bg-surface); color: var(--text-muted); }
-    .s-pill-idle .s-pill-dot  { background: var(--text-dim); }
-    .s-pill-running { background: rgba(133,198,164,.1); color: var(--success); }
-    .s-pill-running .s-pill-dot { background: var(--success); box-shadow: 0 0 4px var(--success); animation: blink 1.4s infinite; }
-    .s-pill-error   { background: rgba(229,142,135,.08); color: var(--error); }
-    .s-pill-error .s-pill-dot { background: var(--error); }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
-
-    .s-run-btn {
-      height: 32px;
-      padding: 0 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hover);
-      border-radius: var(--radius-sm);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: background .15s, border-color .15s;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .s-run-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--accent); }
-    .s-run-btn:disabled { opacity: .45; cursor: default; }
-    .s-run-btn .material-icons { font-size: 14px; }
-
-    /* Log: plain dark, no green hacker tint */
-    .s-log {
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      height: 140px;
-      overflow-y: auto;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.75;
-      color: var(--text-muted);
-      margin-top: 16px;
-    }
-    .s-log .log-warn  { color: var(--warning); }
-    .s-log .log-error { color: var(--error); }
-
-    /* API table: text-only method labels, no pill shape */
-    .s-endpoints { width: 100%; border-collapse: collapse; }
-    .s-endpoints td {
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      vertical-align: middle;
-    }
-    .s-endpoints tr:last-child td { border-bottom: none; }
-    .s-method {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      width: 42px;
-      letter-spacing: 0.3px;
-    }
-    .s-method-get  { color: var(--success); }
-    .s-method-post { color: var(--accent); }
-    .s-ep-path { font-family: var(--font-mono); color: var(--text-secondary); padding-left: 10px; }
-    .s-ep-desc { color: var(--text-muted); text-align: right; }
-
-    @media (max-width: 540px) {
-      .s-health-grid { grid-template-columns: repeat(2, 1fr); }
-      .s-health-cell:nth-child(2) { border-right: none; }
-      .s-health-cell:nth-child(1),
-      .s-health-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
-    }
-  </style>
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+  </script>
+  <meta name="description" content="Configure TaarYa appearance, inspect system health, and run catalog ingestion pipelines.">
+  <title>TaarYa | Settings</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages/settings.css">
 </head>
 <body>
-
-<div class="s-topbar">
-  <a href="/static/chat.html" class="s-back">
-    <span class="material-icons">arrow_back</span>
-    Research
-  </a>
-  <span class="s-topbar-sep">/</span>
-  <span class="s-topbar-page">Settings</span>
-  <span class="s-topbar-spacer"></span>
-  <button id="theme-toggle" class="s-theme-btn" type="button" aria-label="Switch color theme" title="Switch theme">
-    <span class="material-icons">light_mode</span>
-  </button>
-</div>
-
-<div class="s-body">
-
-  <!-- System health -->
-  <div class="s-section">
-    <div class="s-section-label">System health</div>
-    <div class="s-health-grid" id="health-grid">
-      <div class="s-health-cell" style="opacity:.4;">
-        <div class="s-health-name"><span class="s-health-dot" style="background:var(--text-dim);"></span>—</div>
-        <div class="s-health-val">—</div>
-        <div class="s-health-unit">Loading</div>
-      </div>
+<div class="app-shell">
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <a class="topbar-brand" href="/static/chat.html">
+        <img src="/static/TaarYaLogo.png" alt="" class="topbar-logo" width="22" height="22">
+        <span>TaarYa</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="topbar-workspace-label">Settings</span>
+      <span id="active-project-name" class="topbar-project-name">No project selected</span>
     </div>
-  </div>
-
-  <!-- Ingestion pipelines -->
-  <div class="s-section">
-    <div class="s-section-label">Ingestion pipelines</div>
-
-    <div class="s-pipeline">
-      <div class="s-pipeline-info">
-        <div class="s-pipeline-name">Gaia Star Catalog</div>
-        <div class="s-pipeline-desc">Fetch stars from ESA Gaia archive for seeded sky regions</div>
+    <div class="topbar-right">
+      <div class="topbar-status" id="system-status" role="status" aria-live="polite">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span>Checking services</span>
       </div>
-      <span class="s-pill s-pill-idle" id="gaia-status-pill">
-        <span class="s-pill-dot"></span><span id="gaia-status-text">Idle</span>
-      </span>
-      <button class="s-run-btn" id="gaia-btn" onclick="triggerIngestion('gaia')">
-        <span class="material-icons">download</span> Run
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <span class="material-icons icon-light-mode" aria-hidden="true">light_mode</span>
+        <span class="material-icons icon-dark-mode" aria-hidden="true">dark_mode</span>
       </button>
     </div>
+  </header>
 
-    <div class="s-pipeline">
-      <div class="s-pipeline-info">
-        <div class="s-pipeline-name">ArXiv Papers</div>
-        <div class="s-pipeline-desc">Ingest recent astronomy papers and link them to the knowledge graph</div>
+  <div class="app-layout">
+    <div id="sidebar-mount"></div>
+
+    <main class="main-content">
+      <div class="s-body">
+        <header class="page-heading">
+          <div>
+            <h1>Settings</h1>
+            <p>Appearance, connected datastores, ingestion pipelines, and API endpoints</p>
+          </div>
+        </header>
+
+        <section aria-labelledby="appearance-label">
+          <h2 class="s-section-label" id="appearance-label">Appearance</h2>
+          <div class="s-theme-group" role="group" aria-labelledby="appearance-label">
+            <button type="button" class="s-theme-choice" data-theme-choice="system" aria-pressed="false">System</button>
+            <button type="button" class="s-theme-choice" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" class="s-theme-choice" data-theme-choice="light" aria-pressed="false">Light</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="health-label">
+          <h2 class="s-section-label" id="health-label">System health</h2>
+          <div class="s-health-grid" id="health-grid">
+            <div class="s-health-cell">
+              <div class="s-health-name"><span class="s-health-dot" style="background:var(--ty-text-3);"></span>Loading</div>
+              <div class="s-health-val">-</div>
+              <div class="s-health-unit">Checking</div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="pipelines-label">
+          <h2 class="s-section-label" id="pipelines-label">Ingestion pipelines</h2>
+          <div class="s-pipeline-list">
+            <div class="s-pipeline">
+              <div class="s-pipeline-info">
+                <div class="s-pipeline-name">Gaia Star Catalog</div>
+                <div class="s-pipeline-desc">Fetch stars from ESA Gaia archive for seeded sky regions</div>
+              </div>
+              <span class="s-pill s-pill-idle" id="gaia-status-pill">
+                <span class="s-pill-dot"></span><span id="gaia-status-text">Idle</span>
+              </span>
+              <button type="button" class="btn btn-secondary" id="gaia-btn" data-pipeline="gaia">
+                <span class="material-icons" aria-hidden="true">download</span>
+                <span>Run Gaia ingest</span>
+              </button>
+            </div>
+
+            <div class="s-pipeline">
+              <div class="s-pipeline-info">
+                <div class="s-pipeline-name">ArXiv Papers</div>
+                <div class="s-pipeline-desc">Ingest recent astronomy papers and link them to the knowledge graph</div>
+              </div>
+              <span class="s-pill s-pill-idle" id="arxiv-status-pill">
+                <span class="s-pill-dot"></span><span id="arxiv-status-text">Idle</span>
+              </span>
+              <button type="button" class="btn btn-secondary" id="arxiv-btn" data-pipeline="arxiv">
+                <span class="material-icons" aria-hidden="true">download</span>
+                <span>Run ArXiv ingest</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="log-console" class="s-log" role="log" aria-live="polite">
+            <span>Waiting: trigger a pipeline to see execution output.</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="endpoints-label">
+          <h2 class="s-section-label" id="endpoints-label">API endpoints</h2>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="s-method s-method-post">POST</td><td class="s-ep-path">/api/ingest/gaia</td><td class="s-ep-desc">Trigger Gaia ingestion</td></tr>
+                <tr><td class="s-method s-method-post">POST</td><td class="s-ep-path">/api/ingest/arxiv</td><td class="s-ep-desc">Trigger ArXiv ingestion</td></tr>
+                <tr><td class="s-method s-method-get">GET</td><td class="s-ep-path">/api/ingest/status</td><td class="s-ep-desc">Pipeline running status</td></tr>
+                <tr><td class="s-method s-method-get">GET</td><td class="s-ep-path">/api/stats</td><td class="s-ep-desc">System statistics</td></tr>
+                <tr><td class="s-method s-method-get">GET</td><td class="s-ep-path">/api/regions</td><td class="s-ep-desc">Seeded sky regions</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
-      <span class="s-pill s-pill-idle" id="arxiv-status-pill">
-        <span class="s-pill-dot"></span><span id="arxiv-status-text">Idle</span>
-      </span>
-      <button class="s-run-btn" id="arxiv-btn" onclick="triggerIngestion('arxiv')">
-        <span class="material-icons">download</span> Run
-      </button>
-    </div>
-
-    <div id="log-console" class="s-log">
-      <span style="display:block;">Waiting — trigger a pipeline to see output.</span>
-    </div>
+    </main>
   </div>
-
-  <!-- API endpoints -->
-  <div class="s-section">
-    <div class="s-section-label">API endpoints</div>
-    <table class="s-endpoints">
-      <tr>
-        <td class="s-method s-method-post">POST</td>
-        <td class="s-ep-path">/api/ingest/gaia</td>
-        <td class="s-ep-desc">Trigger Gaia ingestion</td>
-      </tr>
-      <tr>
-        <td class="s-method s-method-post">POST</td>
-        <td class="s-ep-path">/api/ingest/arxiv</td>
-        <td class="s-ep-desc">Trigger ArXiv ingestion</td>
-      </tr>
-      <tr>
-        <td class="s-method s-method-get">GET</td>
-        <td class="s-ep-path">/api/ingest/status</td>
-        <td class="s-ep-desc">Pipeline running status</td>
-      </tr>
-      <tr>
-        <td class="s-method s-method-get">GET</td>
-        <td class="s-ep-path">/api/stats</td>
-        <td class="s-ep-desc">System statistics</td>
-      </tr>
-      <tr>
-        <td class="s-method s-method-get">GET</td>
-        <td class="s-ep-path">/api/regions</td>
-        <td class="s-ep-desc">Seeded sky regions</td>
-      </tr>
-    </table>
-  </div>
-
 </div>
 
 <script src="/static/taarya-api.js"></script>
 <script src="/static/theme.js"></script>
+<script src="/static/js/sidebar.js"></script>
+<script src="/static/workstation.js"></script>
 <script src="/static/js/settings.js"></script>
+<script>
+document.querySelectorAll('[data-pipeline]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    window.triggerIngestion?.(btn.dataset.pipeline);
+  });
+});
+</script>
 </body>
 </html>

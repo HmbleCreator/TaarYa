@@ -1,0 +1,33 @@
+\begin{tikzpicture}[node distance=0.6cm, font=\footnotesize,
+    box/.style={rectangle, rounded corners=3pt, draw=black, thick, minimum width=1.6cm, minimum height=0.7cm, align=center, font=\footnotesize},
+    arr/.style={->, thick, >=stealth},
+]
+    % Row 1: User query
+    \node[box, fill=gray!15] (query) {User Query};
+    \node[box, fill=yellow!15, right=0.8cm of query] (orch) {Orchestrator};
+
+    % Row 2: Three backends
+    \node[box, fill=green!12, below left=0.8cm and 0.3cm of orch] (spatial) {PostgreSQL\\Q3C};
+    \node[box, fill=green!12, below=0.8cm of orch] (semantic) {Qdrant\\Vectors};
+    \node[box, fill=green!12, below right=0.8cm and 0.3cm of orch] (graph) {Neo4j\\Graph};
+
+    % Row 3: Ranker
+    \node[box, fill=orange!15, below=0.8cm of semantic] (ranker) {Discovery\\Ranker};
+
+    % Row 4: Export
+    \node[box, fill=blue!10, below left=0.8cm and 0.5cm of ranker] (export) {Export\\\tiny VOTable/CSV/JSON};
+    \node[box, fill=blue!10, below=0.8cm of ranker] (samp) {SAMP\\Broadcast};
+    \node[box, fill=blue!10, below right=0.8cm and 0.5cm of ranker] (helpers) {Helpers\\\tiny DS9/MESA/CASA};
+
+    % Arrows
+    \draw[arr] (query) -- (orch);
+    \draw[arr] (orch) -- (spatial);
+    \draw[arr] (orch) -- (semantic);
+    \draw[arr] (orch) -- (graph);
+    \draw[arr] (spatial) -- (ranker);
+    \draw[arr] (semantic) -- (ranker);
+    \draw[arr] (graph) -- (ranker);
+    \draw[arr] (ranker) -- (export);
+    \draw[arr] (ranker) -- (samp);
+    \draw[arr] (ranker) -- (helpers);
+\end{tikzpicture}

@@ -1,503 +1,195 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaarYa — Explore</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+  </script>
   <meta name="description" content="Interactive sky explorer for the TaarYa astronomy research platform.">
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="/static/chat.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <!-- Aladin Lite v3 -->
-  <!-- Aladin Lite v3 CSS is embedded in JS, no separate CSS needed -->
-  <style>
-    .main-content::before {
-      display: none;
-    }
-
-    /* ── Sky Viewer Hero ─────────────────────────────────── */
-    .sky-hero {
-      position: relative;
-      isolation: isolate;
-      width: 100%;
-      height: 420px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-      background: #060606;
-    }
-
-    #aladin-container {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-    }
-
-    /* ── Hide ALL Aladin built-in controls ────────────────── */
-    .aladin-logo-container,
-    .aladin-widgets-toolbar,
-    .aladin-location,
-    .aladin-fov,
-    .aladin-projection-control,
-    .aladin-fullScreen-control,
-    .aladin-status-bar {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
-    /* ── Floating Search Bar ─────────────────────────────── */
-    .sky-search-bar {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      background: rgba(10, 10, 10, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      z-index: 20;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      max-width: 720px;
-      width: calc(100% - 32px);
-    }
-
-    .sky-search-bar input {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 8px;
-      color: #f0f0f0;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      font-family: 'JetBrains Mono', monospace;
-      outline: none;
-      width: 100px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .sky-search-bar input:focus {
-      border-color: rgba(163,230,53,0.5);
-      box-shadow: 0 0 0 2px rgba(163,230,53,0.1);
-    }
-
-    .sky-search-bar input::placeholder {
-      color: rgba(255,255,255,0.25);
-    }
-
-    .sky-search-bar label {
-      font-size: 0.65rem;
-      color: rgba(255,255,255,0.4);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .sky-search-bar .field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .sky-search-bar .sky-btn {
-      padding: 8px 16px;
-      background: rgba(163,230,53,0.15);
-      border: 1px solid rgba(163,230,53,0.3);
-      border-radius: 8px;
-      color: #a3e635;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    .sky-search-bar .sky-btn:hover {
-      background: rgba(163,230,53,0.25);
-      border-color: rgba(163,230,53,0.5);
-      box-shadow: 0 0 12px rgba(163,230,53,0.15);
-    }
-
-    .sky-search-bar .sky-btn:active {
-      transform: scale(0.97);
-    }
-
-    .sky-top-row {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 20;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .sky-top-row > * {
-      min-width: 0;
-      pointer-events: auto;
-    }
-
-    /* ── Top-Left Overlays ───────────────────────────────── */
-    .sky-overlay-tl {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .sky-coord-readout {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: rgba(255,255,255,0.55);
-      background: rgba(10,10,10,0.7);
-      backdrop-filter: blur(8px);
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.06);
-      pointer-events: none;
-      min-width: 0;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* ── Top-Right Controls ──────────────────────────────── */
-    .sky-overlay-tr {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .sky-survey-select {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.75rem;
-      color: #f0f0f0;
-      background: rgba(10,10,10,0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px;
-      padding: 5px 10px;
-      cursor: pointer;
-      outline: none;
-      appearance: none;
-      -webkit-appearance: none;
-      width: 124px;
-      max-width: 124px;
-      flex: 0 0 124px;
-      padding-right: 28px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transform: translateX(-40px);
-    }
-
-    .sky-survey-select option {
-      background: #1a1a1a;
-      color: #f0f0f0;
-    }
-
-    .sky-icon-btn {
-      width: 32px;
-      height: 32px;
-      flex: 0 0 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(10,10,10,0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px;
-      color: rgba(255,255,255,0.6);
-      cursor: pointer;
-      transition: all 0.2s;
-      font-size: 18px;
-    }
-
-    .sky-icon-btn:hover {
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-    }
-
-    /* ── Quick Location Chips ────────────────────────────── */
-    .sky-chips {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 0 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .sky-chips::-webkit-scrollbar {
-      display: none;
-    }
-
-    .sky-chip {
-      padding: 5px 12px;
-      background: rgba(10,10,10,0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 20px;
-      color: rgba(255,255,255,0.6);
-      font-size: 0.7rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    .sky-chip:hover {
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      border-color: rgba(255,255,255,0.2);
-    }
-
-    /* ── Results Section ─────────────────────────────────── */
-    .explore-results-section {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    .explore-results-section .full-width {
-      grid-column: 1 / -1;
-    }
-
-    /* ── Loading Pulse ───────────────────────────────────── */
-    @keyframes skyPulse {
-      0%, 100% { opacity: 0.3; }
-      50% { opacity: 1; }
-    }
-
-    .sky-loading {
-      position: absolute;
-      bottom: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(10,10,10,0.85);
-      backdrop-filter: blur(12px);
-      border-radius: 20px;
-      border: 1px solid rgba(163,230,53,0.2);
-      font-size: 0.75rem;
-      color: rgba(163,230,53,0.8);
-    }
-
-    .sky-loading.active { display: flex; }
-
-    .sky-loading .dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: #a3e635;
-      animation: skyPulse 1.2s ease-in-out infinite;
-    }
-
-    .sky-loading .dot:nth-child(2) { animation-delay: 0.2s; }
-    .sky-loading .dot:nth-child(3) { animation-delay: 0.4s; }
-
-    /* ── Responsive ──────────────────────────────────────── */
-    @media (max-width: 768px) {
-      .sky-hero { height: 300px; }
-      .sky-search-bar { flex-wrap: wrap; }
-      .sky-search-bar input { width: 70px; }
-      .sky-chips { display: none; }
-      .explore-results-section { grid-template-columns: 1fr; }
-    }
-  </style>
-  <link rel="stylesheet" href="/static/workstation.css">
+  <title>TaarYa | Sky Explorer</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages/explore.css">
 </head>
 <body>
-<div class="app-layout">
-
-  <div id="sidebar-mount"></div>
-
-  <!-- Main -->
-  <main class="main-content" style="padding-top:20px;">
-    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;">
-      <div>
-        <h2>Explore</h2>
-        <p>Navigate the sky, search stars & papers</p>
-      </div>
-      <button id="theme-toggle" style="background:var(--bg-surface);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);transition:all .2s;"></button>
+<div class="app-shell">
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <a class="topbar-brand" href="/static/chat.html">
+        <img src="/static/TaarYaLogo.png" alt="" class="topbar-logo" width="22" height="22">
+        <span>TaarYa</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="topbar-workspace-label">Sky Explorer</span>
+      <span id="active-project-name" class="topbar-project-name">No project selected</span>
     </div>
-
-    <!-- ── Sky Viewer Hero ────────────────────────────────── -->
-    <div class="sky-hero" id="sky-hero">
-      <div id="aladin-container" style="width:100%;height:420px;"></div>
-
-      <!-- Coordinate readout -->
-      <div class="sky-top-row">
-      <div class="sky-overlay-tl">
-        <div class="sky-coord-readout" id="sky-coords">RA —  Dec —</div>
+    <div class="topbar-right">
+      <div class="topbar-status" id="system-status" role="status" aria-live="polite">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span>Checking services</span>
       </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" title="Switch color theme" aria-label="Switch color theme">
+        <span class="material-icons icon-light-mode" aria-hidden="true">light_mode</span>
+        <span class="material-icons icon-dark-mode" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+  </header>
 
-      <!-- Quick locations -->
-      <div class="sky-chips">
-        <button class="sky-chip" data-ra="83.82" data-dec="-5.39" data-fov="1.5">Orion</button>
-        <button class="sky-chip" data-ra="56.75" data-dec="24.12" data-fov="2">Pleiades</button>
-        <button class="sky-chip" data-ra="66.75" data-dec="15.96" data-fov="2">Hyades</button>
-        <button class="sky-chip" data-ra="186.27" data-dec="12.39" data-fov="0.3">M87</button>
-        <button class="sky-chip" data-ra="266.42" data-dec="-29.01" data-fov="5">Galactic Center</button>
-      </div>
+  <div class="app-layout">
+    <div id="sidebar-mount"></div>
 
-      <!-- Survey & zoom controls -->
-      <div class="sky-overlay-tr">
-        <select class="sky-survey-select" id="sky-survey">
-          <option value="P/DSS2/color">DSS2 Color</option>
-          <option value="P/2MASS/color">2MASS</option>
-          <option value="P/PanSTARRS/DR1/color-i-r-g">PanSTARRS</option>
-          <option value="P/SDSS9/color">SDSS</option>
-          <option value="P/allWISE/color">AllWISE</option>
-        </select>
-        <button class="sky-icon-btn" id="sky-zoom-in" title="Zoom in"><span class="material-icons" style="font-size:18px;">add</span></button>
-        <button class="sky-icon-btn" id="sky-zoom-out" title="Zoom out"><span class="material-icons" style="font-size:18px;">remove</span></button>
-      </div>
-      </div>
-
-      <!-- Loading indicator -->
-      <div class="sky-loading" id="sky-loading">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        <span>Scanning region…</span>
-      </div>
-
-      <!-- Floating search bar -->
-      <form class="sky-search-bar" id="cone-form">
-        <div class="field">
-          <label>RA (°)</label>
-          <input type="number" id="cone-ra" step="any" placeholder="0–360" required>
+    <main class="main-content">
+      <header class="page-heading">
+        <div>
+          <h1>Sky Explorer</h1>
+          <p>Navigate coordinates in Aladin Lite and search stars or astronomy papers</p>
         </div>
-        <div class="field">
-          <label>Dec (°)</label>
-          <input type="number" id="cone-dec" step="any" placeholder="−90–90" required>
+      </header>
+
+      <div class="sky-hero" id="sky-hero">
+        <div id="aladin-container"></div>
+
+        <div class="sky-top-row">
+          <div class="sky-coord-readout" id="sky-coords">RA --  Dec --</div>
+
+          <div class="sky-chips">
+            <button type="button" class="sky-chip" data-ra="83.82" data-dec="-5.39" data-fov="1.5">Orion</button>
+            <button type="button" class="sky-chip" data-ra="56.75" data-dec="24.12" data-fov="2">Pleiades</button>
+            <button type="button" class="sky-chip" data-ra="66.75" data-dec="15.96" data-fov="2">Hyades</button>
+            <button type="button" class="sky-chip" data-ra="186.27" data-dec="12.39" data-fov="0.3">M87</button>
+            <button type="button" class="sky-chip" data-ra="266.42" data-dec="-29.01" data-fov="5">Galactic Center</button>
+          </div>
+
+          <div class="sky-overlay-tr">
+            <select class="sky-survey-select" id="sky-survey" aria-label="Sky survey">
+              <option value="P/DSS2/color">DSS2 Color</option>
+              <option value="P/2MASS/color">2MASS</option>
+              <option value="P/PanSTARRS/DR1/color-i-r-g">PanSTARRS</option>
+              <option value="P/SDSS9/color">SDSS</option>
+              <option value="P/allWISE/color">AllWISE</option>
+            </select>
+            <button type="button" class="sky-icon-btn" id="sky-zoom-in" title="Zoom in" aria-label="Zoom in">
+              <span class="material-icons" aria-hidden="true">add</span>
+            </button>
+            <button type="button" class="sky-icon-btn" id="sky-zoom-out" title="Zoom out" aria-label="Zoom out">
+              <span class="material-icons" aria-hidden="true">remove</span>
+            </button>
+          </div>
         </div>
-        <div class="field">
-          <label>Radius</label>
-          <input type="number" id="cone-radius" step="any" value="0.5" min="0.001" max="10" required style="width:70px;">
+
+        <div class="sky-loading" id="sky-loading" role="status" aria-live="polite">
+          <span class="ty-spinner" aria-hidden="true"></span>
+          <span>Scanning region…</span>
         </div>
-        <div class="field">
-          <label>Limit</label>
-          <input type="number" id="cone-limit" value="100" min="1" max="1000" style="width:65px;">
-        </div>
-        <button type="submit" class="sky-btn">
-          <span class="material-icons" style="font-size:15px;vertical-align:middle;margin-right:2px;">search</span>Search
+
+        <form class="sky-search-bar" id="cone-form">
+          <div class="field">
+            <label for="cone-ra">RA (deg)</label>
+            <input type="number" id="cone-ra" step="any" placeholder="0 to 360" required>
+          </div>
+          <div class="field">
+            <label for="cone-dec">Dec (deg)</label>
+            <input type="number" id="cone-dec" step="any" placeholder="-90 to 90" required>
+          </div>
+          <div class="field">
+            <label for="cone-radius">Radius (deg)</label>
+            <input type="number" id="cone-radius" step="any" value="0.5" min="0.001" max="10" required>
+          </div>
+          <div class="field">
+            <label for="cone-limit">Limit</label>
+            <input type="number" id="cone-limit" value="100" min="1" max="1000">
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <span class="material-icons" aria-hidden="true">search</span>
+            <span>Cone Search</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="tabs" id="explore-tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="stars" role="tab" aria-selected="true">
+          <span class="material-icons" aria-hidden="true">star</span>
+          <span>Stars</span>
         </button>
-      </form>
-    </div>
-
-    <!-- ── Tabs ────────────────────────────────────────────── -->
-    <div class="tabs" id="explore-tabs">
-      <button class="tab active" data-tab="stars">
-        <span class="material-icons" style="font-size:16px;">star</span> Stars
-      </button>
-      <button class="tab" data-tab="papers">
-        <span class="material-icons" style="font-size:16px;">article</span> Papers
-      </button>
-    </div>
-
-    <!-- ───── Stars Panel ───── -->
-    <div class="tab-panel active" id="panel-stars">
-
-      <!-- Star lookup -->
-      <div class="card">
-        <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:14px;">Star Lookup</h3>
-        <form id="lookup-form" class="flex gap-4" style="align-items:flex-end;">
-          <div class="input-group" style="flex:1;">
-            <label>Gaia Source ID</label>
-            <input type="text" id="lookup-id" placeholder="e.g. 5933505984897003392" required>
-          </div>
-          <button type="submit" class="btn btn-secondary" style="height:42px;">Lookup</button>
-        </form>
+        <button type="button" class="tab" data-tab="papers" role="tab" aria-selected="false">
+          <span class="material-icons" aria-hidden="true">article</span>
+          <span>Papers</span>
+        </button>
       </div>
 
-      <!-- Results -->
-      <div id="stars-results" class="mt-4"></div>
-    </div>
+      <div class="tab-panel active explore-stack" id="panel-stars">
+        <div class="card">
+          <div class="card-header"><h2 class="panel-title">Star Lookup</h2></div>
+          <form id="lookup-form" class="form-row">
+            <div class="input-group" style="flex:1 1 260px;">
+              <label for="lookup-id">Gaia Source ID</label>
+              <input type="text" id="lookup-id" placeholder="e.g. 5933505984897003392" required>
+            </div>
+            <button type="submit" class="btn btn-secondary">Lookup source</button>
+          </form>
+        </div>
 
-    <!-- ───── Papers Panel ───── -->
-    <div class="tab-panel" id="panel-papers">
-
-      <!-- Semantic search -->
-      <div class="card">
-        <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:14px;">Semantic Search</h3>
-        <form id="paper-search-form" class="flex gap-4" style="align-items:flex-end;">
-          <div class="input-group" style="flex:1;">
-            <label>Query</label>
-            <input type="text" id="paper-q" placeholder="e.g. exoplanet transit spectroscopy" required>
-          </div>
-          <div class="input-group" style="width:80px;">
-            <label>Limit</label>
-            <input type="number" id="paper-limit" value="10" min="1" max="50">
-          </div>
-          <button type="submit" class="btn btn-primary" style="height:42px;">Search</button>
-        </form>
+        <div id="stars-results" class="results-region"></div>
       </div>
 
-      <!-- Topic search -->
-      <div class="card mt-4">
-        <h3 style="font-size:0.9rem;font-weight:600;margin-bottom:14px;">Topic / Keyword</h3>
-        <form id="topic-form" class="flex gap-4" style="align-items:flex-end;">
-          <div class="input-group" style="flex:1;">
-            <label>Keyword</label>
-            <input type="text" id="topic-kw" placeholder="e.g. magnetar" required>
-          </div>
-          <button type="submit" class="btn btn-secondary" style="height:42px;">Find</button>
-        </form>
-      </div>
+      <div class="tab-panel explore-stack" id="panel-papers">
+        <div class="card">
+          <div class="card-header"><h2 class="panel-title">Semantic Literature Search</h2></div>
+          <form id="paper-search-form" class="form-row">
+            <div class="input-group" style="flex:1 1 280px;">
+              <label for="paper-q">Query</label>
+              <input type="text" id="paper-q" placeholder="e.g. exoplanet transit spectroscopy" required>
+            </div>
+            <div class="input-group" style="width:96px;">
+              <label for="paper-limit">Limit</label>
+              <input type="number" id="paper-limit" value="10" min="1" max="50">
+            </div>
+            <button type="submit" class="btn btn-primary">Search papers</button>
+          </form>
+        </div>
 
-      <!-- Results -->
-      <div id="papers-results" class="mt-4"></div>
-    </div>
-  </main>
+        <div class="card">
+          <div class="card-header"><h2 class="panel-title">Topic / Keyword Filter</h2></div>
+          <form id="topic-form" class="form-row">
+            <div class="input-group" style="flex:1 1 280px;">
+              <label for="topic-kw">Keyword</label>
+              <input type="text" id="topic-kw" placeholder="e.g. magnetar" required>
+            </div>
+            <button type="submit" class="btn btn-secondary">Find papers</button>
+          </form>
+        </div>
+
+        <div id="papers-results" class="results-region"></div>
+      </div>
+    </main>
+  </div>
 </div>
 
-<!-- Scripts -->
 <script src="/static/taarya-api.js"></script>
 <script src="/static/js/aladin-panel.js"></script>
 <script src="/static/theme.js"></script>
 <script src="/static/js/sidebar.js"></script>
 <script src="/static/workstation.js"></script>
+<script src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js" charset="utf-8"></script>
 
-<!-- Aladin Lite v3 (loaded separately, after other scripts) -->
-<script type="text/javascript" src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js" charset="utf-8"></script>
-
-<!-- Aladin initialization (isolated from page logic) -->
 <script>
-(function() {
+(function () {
   var container = document.getElementById('aladin-container');
   if (!container) return;
 
-  // Show loading state
-  container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.4);font-family:Inter,sans-serif;font-size:13px;flex-direction:column;gap:8px;"><div style="width:24px;height:24px;border:2px solid rgba(255,255,255,0.1);border-top-color:rgba(163,230,53,0.6);border-radius:50%;animation:spin 0.8s linear infinite;"></div><span>Loading sky viewer…</span></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>';
+  container.innerHTML = '<div class="ty-state-center"><span class="ty-spinner" aria-hidden="true"></span><div>Loading sky viewer…</div></div>';
 
   if (typeof A === 'undefined') {
-    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.3);font-family:Inter,sans-serif;font-size:13px;">Sky viewer unavailable — check internet connection</div>';
-    console.error('[TaarYaAladin] A (Aladin) is not defined. CDN script may have failed to load.');
+    container.innerHTML = '<div class="ty-state-center">Sky viewer unavailable (offline or CDN blocked).</div>';
     return;
   }
 
-  A.init.then(function() {
-    container.innerHTML = ''; // Clear loading state
+  A.init.then(function () {
+    container.replaceChildren();
     try {
       TaarYaAladin.init('aladin-container', {
         fov: 60,
@@ -506,109 +198,113 @@
         survey: 'P/DSS2/color',
         coordReadout: 'sky-coords',
       });
-      console.log('[Explore] Aladin Lite initialized successfully');
-    } catch(err) {
-      console.error('[Explore] Aladin init error:', err);
-      container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#f87171;font-family:Inter,sans-serif;font-size:13px;">Sky viewer error: ' + err.message + '</div>';
+    } catch (err) {
+      container.innerHTML = '<div class="ty-state-center">Sky viewer error: ' + err.message + '</div>';
     }
-  }).catch(function(err) {
-    console.error('[Explore] A.init promise rejected:', err);
-    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#f87171;font-family:Inter,sans-serif;font-size:13px;">Failed to initialize sky viewer</div>';
+  }).catch(function () {
+    container.innerHTML = '<div class="ty-state-center">Failed to initialize sky viewer.</div>';
   });
 })();
 </script>
 
-<!-- Page logic (independent of Aladin) -->
 <script>
-(function() {
+(function () {
   'use strict';
 
   var api, render;
   try {
     api = TaarYa.api;
     render = TaarYa.render;
-  } catch(e) {
+  } catch (e) {
     console.error('[Explore] TaarYa API not available:', e);
     return;
   }
 
-  /* ── Survey selector ── */
-  document.getElementById('sky-survey').addEventListener('change', function(e) {
+  document.getElementById('sky-survey').addEventListener('change', function (e) {
     if (window.TaarYaAladin) TaarYaAladin.setSurvey(e.target.value);
   });
 
-  /* ── Zoom controls ── */
-  document.getElementById('sky-zoom-in').addEventListener('click', function() {
-    // Aladin doesn't expose getFov easily, just zoom in by setting smaller FOV
+  var currentFov = 60;
+  document.getElementById('sky-zoom-in').addEventListener('click', function () {
+    currentFov = Math.max(0.1, currentFov * 0.65);
+    if (window.TaarYaAladin) {
+      var ra = parseFloat(document.getElementById('cone-ra').value) || 0;
+      var dec = parseFloat(document.getElementById('cone-dec').value) || 0;
+      TaarYaAladin.goto(ra, dec, currentFov);
+    }
+  });
+  document.getElementById('sky-zoom-out').addEventListener('click', function () {
+    currentFov = Math.min(120, currentFov * 1.45);
+    if (window.TaarYaAladin) {
+      var ra = parseFloat(document.getElementById('cone-ra').value) || 0;
+      var dec = parseFloat(document.getElementById('cone-dec').value) || 0;
+      TaarYaAladin.goto(ra, dec, currentFov);
+    }
   });
 
-  /* ── Quick location chips ── */
-  document.querySelectorAll('.sky-chip').forEach(function(chip) {
-    chip.addEventListener('click', function() {
-      var ra  = parseFloat(chip.dataset.ra);
+  document.querySelectorAll('.sky-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var ra = parseFloat(chip.dataset.ra);
       var dec = parseFloat(chip.dataset.dec);
       var fov = parseFloat(chip.dataset.fov) || 2;
+      currentFov = fov;
       if (window.TaarYaAladin) TaarYaAladin.goto(ra, dec, fov);
       document.getElementById('cone-ra').value = ra;
       document.getElementById('cone-dec').value = dec;
     });
   });
 
-  /* ── Tab switching ── */
-  document.querySelectorAll('#explore-tabs .tab').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('#explore-tabs .tab').forEach(function(b) { b.classList.remove('active'); });
-      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('#explore-tabs .tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#explore-tabs .tab').forEach(function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
       document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
     });
   });
 
-  /* ── Star — Cone Search (sky-synced) ── */
-  document.getElementById('cone-form').addEventListener('submit', async function(e) {
+  document.getElementById('cone-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var out = document.getElementById('stars-results');
     out.innerHTML = render.spinner();
 
-    var ra   = parseFloat(document.getElementById('cone-ra').value);
-    var dec  = parseFloat(document.getElementById('cone-dec').value);
-    var rad  = parseFloat(document.getElementById('cone-radius').value);
-    var lim  = parseInt(document.getElementById('cone-limit').value) || 100;
+    var ra = parseFloat(document.getElementById('cone-ra').value);
+    var dec = parseFloat(document.getElementById('cone-dec').value);
+    var rad = parseFloat(document.getElementById('cone-radius').value);
+    var lim = parseInt(document.getElementById('cone-limit').value, 10) || 100;
 
-    // Navigate sky viewer
     var fov = Math.max(rad * 3, 0.5);
+    currentFov = fov;
     if (window.TaarYaAladin) {
       TaarYaAladin.goto(ra, dec, fov);
       TaarYaAladin.drawSearchCone(ra, dec, rad);
     }
 
-    // Show loading
     document.getElementById('sky-loading').classList.add('active');
 
     try {
       var data = await api.coneSearch(ra, dec, rad, { limit: lim });
       var stars = (data && data.stars) || [];
-
-      // Overlay markers on sky
       if (window.TaarYaAladin) TaarYaAladin.addMarkers(stars);
-
       document.getElementById('sky-loading').classList.remove('active');
 
       if (!stars.length) {
         out.innerHTML = render.emptyState('No stars found in this region.');
         return;
       }
-      out.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">' +
-        data.count + ' star(s) found — markers shown on sky</div>' +
+      out.innerHTML = '<div class="panel-meta">' + data.count + ' star(s) found</div>' +
         render.resultTable(stars, 25);
     } catch (err) {
       document.getElementById('sky-loading').classList.remove('active');
-      out.innerHTML = render.emptyState('Search failed — ' + err.message);
+      out.innerHTML = render.emptyState('Search failed: ' + err.message);
     }
   });
 
-  /* ── Star — Lookup ── */
-  document.getElementById('lookup-form').addEventListener('submit', async function(e) {
+  document.getElementById('lookup-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var id = document.getElementById('lookup-id').value.trim();
     if (!id) return;
@@ -617,24 +313,21 @@
 
     try {
       var star = await api.lookupStar(id);
-      out.innerHTML = '<div style="max-width:500px;">' + render.starCard(star) + '</div>';
-
-      // Navigate sky to this star
+      out.innerHTML = '<div style="max-width:520px;">' + render.starCard(star) + '</div>';
       if (window.TaarYaAladin && star && star.ra != null && star.dec != null) {
         TaarYaAladin.goto(star.ra, star.dec, 0.2);
         TaarYaAladin.addMarkers([star]);
       }
     } catch (err) {
-      out.innerHTML = render.emptyState('Star not found — ' + err.message);
+      out.innerHTML = render.emptyState('Star not found: ' + err.message);
     }
   });
 
-  /* ── Paper — Semantic Search ── */
-  document.getElementById('paper-search-form').addEventListener('submit', async function(e) {
+  document.getElementById('paper-search-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var q = document.getElementById('paper-q').value.trim();
     if (!q) return;
-    var limit = parseInt(document.getElementById('paper-limit').value) || 10;
+    var limit = parseInt(document.getElementById('paper-limit').value, 10) || 10;
     var out = document.getElementById('papers-results');
     out.innerHTML = render.spinner();
 
@@ -642,8 +335,8 @@
       var data = await api.searchPapers(q, limit);
       var papers = (data && data.results) || [];
       if (!papers.length) { out.innerHTML = render.emptyState('No papers matched "' + q + '".'); return; }
-      out.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">' + data.count + ' paper(s)</div>' +
-        papers.map(function(p) {
+      out.innerHTML = '<div class="panel-meta" style="margin-bottom:8px;">' + data.count + ' paper(s)</div>' +
+        papers.map(function (p) {
           var payload = p.payload || p;
           return render.paperCard({
             title: payload.title,
@@ -656,12 +349,11 @@
           });
         }).join('');
     } catch (err) {
-      out.innerHTML = render.emptyState('Search failed — ' + err.message);
+      out.innerHTML = render.emptyState('Search failed: ' + err.message);
     }
   });
 
-  /* ── Paper — Topic / Keyword ── */
-  document.getElementById('topic-form').addEventListener('submit', async function(e) {
+  document.getElementById('topic-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var kw = document.getElementById('topic-kw').value.trim();
     if (!kw) return;
@@ -672,10 +364,10 @@
       var data = await api.papersByTopic(kw);
       var papers = (data && data.papers) || [];
       if (!papers.length) { out.innerHTML = render.emptyState('No papers about "' + kw + '".'); return; }
-      out.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">' + data.count + ' paper(s)</div>' +
-        papers.map(function(p) { return render.paperCard(p); }).join('');
+      out.innerHTML = '<div class="panel-meta" style="margin-bottom:8px;">' + data.count + ' paper(s)</div>' +
+        papers.map(function (p) { return render.paperCard(p); }).join('');
     } catch (err) {
-      out.innerHTML = render.emptyState('Topic search failed — ' + err.message);
+      out.innerHTML = render.emptyState('Topic search failed: ' + err.message);
     }
   });
 })();

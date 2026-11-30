@@ -1,0 +1,470 @@
+/* ==========================================================================
+   TaarYa Page Styles: Workspace Status & 3D Sky Volume Dashboard
+   ========================================================================== */
+
+@layer page {
+  .dash-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--ty-p-space-4);
+    margin-bottom: var(--ty-p-space-4);
+    align-items: stretch;
+  }
+
+  .qs-card,
+  .system-status,
+  .sky-map-wrap,
+  .region-list,
+  .discovery-panel,
+  .catalog-import-panel {
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-md);
+    padding: var(--ty-p-space-4);
+  }
+
+  .qs-card label,
+  .sky-filter label,
+  .discovery-control label,
+  .catalog-import-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ty-text-2);
+    margin-bottom: 5px;
+  }
+
+  .qs-input-row {
+    display: flex;
+    gap: var(--ty-p-space-2);
+    align-items: center;
+  }
+
+  .qs-input-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .status-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ty-text-2);
+    margin-bottom: var(--ty-p-space-2);
+  }
+
+  .backend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ty-p-space-2);
+  }
+
+  .be-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--ty-p-radius-sm);
+    border: 1px solid var(--ty-border);
+    background: var(--ty-bg-surface);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .be-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ty-p-radius-full);
+  }
+
+  .be-online {
+    color: var(--ty-positive);
+    background: var(--ty-positive-soft);
+    border-color: color-mix(in srgb, var(--ty-positive) 35%, transparent);
+  }
+
+  .be-offline {
+    color: var(--ty-negative);
+    background: var(--ty-negative-soft);
+    border-color: color-mix(in srgb, var(--ty-negative) 35%, transparent);
+  }
+
+  .be-dot-on { background: var(--ty-positive); }
+  .be-dot-off { background: var(--ty-negative); }
+
+  .dash-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--ty-p-space-3);
+    margin-bottom: var(--ty-p-space-4);
+  }
+
+  .dash-stat,
+  .graph-mini,
+  .discovery-summary-card {
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-md);
+    padding: 12px 14px;
+  }
+
+  .dash-stat-value,
+  .graph-mini-val,
+  .discovery-summary-value {
+    font-family: var(--ty-p-font-data);
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ty-text-1);
+    line-height: 1.2;
+  }
+
+  .dash-stat-label,
+  .graph-mini-lbl,
+  .discovery-summary-label {
+    font-size: 12px;
+    color: var(--ty-text-3);
+    margin-top: 4px;
+  }
+
+  .dataset-empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ty-p-space-3);
+    padding: var(--ty-p-space-3) var(--ty-p-space-4);
+    margin-bottom: var(--ty-p-space-4);
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-md);
+    background: var(--ty-bg-base);
+  }
+
+  .dataset-empty-state[hidden] { display: none; }
+
+  .graph-inventory {
+    margin-bottom: var(--ty-p-space-4);
+  }
+
+  .graph-inventory summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ty-text-2);
+    margin-bottom: var(--ty-p-space-2);
+  }
+
+  .graph-breakdown,
+  .discovery-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ty-p-space-2);
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+    gap: var(--ty-p-space-4);
+    align-items: start;
+  }
+
+  .space-volume-heading,
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ty-p-space-2);
+    margin-bottom: var(--ty-p-space-3);
+  }
+
+  .space-volume-heading h2,
+  .panel-heading h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ty-text-1);
+  }
+
+  .space-volume-note,
+  .panel-heading span {
+    font-size: 12px;
+    color: var(--ty-text-3);
+  }
+
+  .sky-map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ty-p-space-3);
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: var(--ty-p-space-3);
+  }
+
+  .sky-filter-group,
+  .sky-map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ty-p-space-2);
+    align-items: flex-end;
+  }
+
+  .sky-zoom-group {
+    display: flex;
+    align-items: center;
+    gap: var(--ty-p-space-2);
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    margin-bottom: var(--ty-p-space-3);
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-surface);
+  }
+
+  .sky-zoom-group input[type="range"] {
+    flex: 1 1 160px;
+    min-width: 140px;
+    accent-color: var(--ty-accent);
+  }
+
+  .sky-zoom-value {
+    font-family: var(--ty-p-font-data);
+    font-size: 12px;
+    color: var(--ty-text-2);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .sky-globe-shell {
+    position: relative;
+    height: 360px;
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-md);
+    overflow: hidden;
+    background: var(--ty-bg-viewport);
+    margin-bottom: var(--ty-p-space-3);
+  }
+
+  #sky-globe-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #sky-globe-canvas:active {
+    cursor: grabbing;
+  }
+
+  .sky-globe-hud {
+    position: absolute;
+    inset: auto 12px 12px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .sky-globe-hint,
+  .sky-globe-readout {
+    padding: 5px 10px;
+    border-radius: var(--ty-p-radius-sm);
+    border: 1px solid var(--ty-border-strong);
+    background: var(--ty-bg-base);
+    color: var(--ty-text-2);
+    font-size: 12px;
+  }
+
+  .sky-globe-readout {
+    font-family: var(--ty-p-font-data);
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sky-map-legend,
+  .catalog-color-legend,
+  .object-class-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .legend-chip,
+  .catalog-color-chip,
+  .catalog-tone,
+  .catalog-pill,
+  .reason-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: var(--ty-p-radius-sm);
+    border: 1px solid var(--ty-border);
+    background: var(--ty-bg-surface);
+    color: var(--ty-text-2);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .legend-swatch,
+  .catalog-color-swatch,
+  .catalog-pill-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ty-p-radius-full);
+    flex-shrink: 0;
+    background: var(--chip-color, var(--ty-accent));
+  }
+
+  .legend-swatch.hot { background: var(--ty-accent); }
+  .legend-swatch.mid { background: var(--ty-warning); }
+  .legend-swatch.cool { background: var(--ty-text-1); }
+  .legend-swatch.quality { background: var(--ty-text-3); }
+
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ty-p-space-3);
+  }
+
+  .workbench-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--ty-border);
+  }
+
+  .workbench-tab {
+    padding: 8px 12px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--ty-text-3);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .workbench-tab[aria-selected="true"] {
+    color: var(--ty-text-1);
+    border-bottom-color: var(--ty-accent);
+  }
+
+  .workbench-panel[hidden] {
+    display: none;
+  }
+
+  .region-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ty-border);
+  }
+
+  .region-row:last-child { border-bottom: 0; }
+
+  .region-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ty-text-1);
+  }
+
+  .region-coords {
+    font-family: var(--ty-p-font-data);
+    font-size: 11px;
+    color: var(--ty-text-3);
+  }
+
+  .region-count {
+    font-family: var(--ty-p-font-data);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ty-positive);
+  }
+
+  .region-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ty-p-radius-full);
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .discovery-panel,
+  .catalog-import-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ty-p-space-3);
+  }
+
+  .discovery-controls,
+  .discovery-catalog-row,
+  .discovery-reasons,
+  .catalog-import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ty-p-space-2);
+    align-items: flex-end;
+  }
+
+  .discovery-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .discovery-card {
+    border: 1px solid var(--ty-border);
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-surface);
+    padding: 10px 12px;
+  }
+
+  .discovery-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .discovery-source {
+    font-family: var(--ty-p-font-data);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ty-text-1);
+  }
+
+  .discovery-score {
+    font-family: var(--ty-p-font-data);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ty-accent);
+  }
+
+  .discovery-meta,
+  .catalog-import-status {
+    font-size: 12px;
+    color: var(--ty-text-3);
+    margin-top: 4px;
+  }
+
+  .catalog-import-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: var(--ty-p-space-2);
+  }
+
+  .catalog-file-input {
+    display: none;
+  }
+
+  @media (max-width: 1024px) {
+    .dash-toolbar,
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

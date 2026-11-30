@@ -1,0 +1,22 @@
+\begin{tikzpicture}[node distance=1.4cm]
+    \node (tools) [rectangle, rounded corners, minimum width=6.5cm, minimum height=0.9cm, text centered, draw=black, fill=gray!20, font=\small] {External Tools (TOPCAT, Aladin, DS9, MESA, CASA)};
+
+    \node (interop) [rectangle, rounded corners, minimum width=6.5cm, minimum height=0.9cm, text centered, draw=black, fill=blue!10, font=\small, below=0.8cm of tools] {Interoperability Layer (REST / VOTable / CSV / JSON / SAMP)};
+
+    \node (orchestration) [rectangle, rounded corners, minimum width=6.5cm, minimum height=0.9cm, text centered, draw=black, fill=yellow!15, font=\small, below=0.8cm of interop] {Query Orchestration and Routing};
+
+    \node (spatial) [rectangle, rounded corners, minimum width=3.0cm, minimum height=1.0cm, text centered, draw=black, fill=green!15, font=\footnotesize, below=0.7cm of orchestration, xshift=-3.5cm] {\shortstack{Spatial\\PostgreSQL + Q3C}};
+    \node (semantic) [rectangle, rounded corners, minimum width=3.0cm, minimum height=1.0cm, text centered, draw=black, fill=green!15, font=\footnotesize, below=0.7cm of orchestration, xshift=0cm] {\shortstack{Semantic\\Qdrant (vector)}};
+    \node (graph) [rectangle, rounded corners, minimum width=3.0cm, minimum height=1.0cm, text centered, draw=black, fill=green!15, font=\footnotesize, below=0.7cm of orchestration, xshift=3.5cm] {\shortstack{Graph\\Neo4j}};
+
+    \node (rankprovenance) [rectangle, rounded corners, minimum width=6.5cm, minimum height=0.9cm, text centered, draw=black, fill=orange!15, font=\small, below=0.7cm of semantic, yshift=-0.3cm] {Discovery Ranking / Provenance / Uncertainty / MESA Export};
+
+    \draw [thick,->,>=stealth] (tools) -- (interop);
+    \draw [thick,->,>=stealth] (interop) -- (orchestration);
+    \draw [thick,->,>=stealth] (orchestration.south west) -- ++(0,-0.3) -| (spatial.north);
+    \draw [thick,->,>=stealth] (orchestration.south) -- ++(0,-0.3) -- (semantic.north);
+    \draw [thick,->,>=stealth] (orchestration.south east) -- ++(0,-0.3) -| (graph.north);
+    \draw [thick,->,>=stealth] (spatial.south west) |- ++(0,-0.3) -| (rankprovenance.north west);
+    \draw [thick,->,>=stealth] (semantic.south) -- (rankprovenance.north);
+    \draw [thick,->,>=stealth] (graph.south east) |- ++(0,-0.3) -| (rankprovenance.north east);
+\end{tikzpicture}

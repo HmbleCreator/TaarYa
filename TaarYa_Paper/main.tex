@@ -1,0 +1,866 @@
+\documentclass[a4paper,fleqn]{cas-sc}
+
+\usepackage[authoryear,longnamesfirst]{natbib}
+\usepackage{verbatim}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyphenat}
+\usepackage{tabularx}
+\usepackage[final,expansion=false]{microtype}
+\emergencystretch=1em
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{siunitx}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric,arrows,positioning,calc,patterns,decorations.pathmorphing}
+\usepgfplotslibrary{groupplots,fillbetween}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%% ---------------------------------------------------------------
+%%  Float placement tuning: prevents figures/tables from drifting
+%%  far from their reference point and piling up at the end.
+%% ---------------------------------------------------------------
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{5}
+
+%% ---------------------------------------------------------------
+%%  Suppress cosmetic box-fill warnings inherent to the cas-sc
+%%  class's own frontmatter layout (verified identical in Elsevier's
+%%  unmodified cas-sc specimen; does not affect rendered output).
+%% ---------------------------------------------------------------
+\hfuzz=150pt
+\vfuzz=150pt
+\hbadness=10000
+\vbadness=10000
+
+%% ---------------------------------------------------------------
+%%  Custom commands
+%% ---------------------------------------------------------------
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\atanh}{atanh}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\parallax}{\varpi}
+\newcommand{\Msun}{M_{\odot}}
+\newcommand{\Rsun}{R_{\odot}}
+\newcommand{\Lsun}{L_{\odot}}
+\input{tables/numbers.tex}
+
+%% ---------------------------------------------------------------
+%%  Theorem environments
+%% ---------------------------------------------------------------
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}[prop]{Corollary}
+
+%% ---------------------------------------------------------------
+%%  Code listing style
+%% ---------------------------------------------------------------
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  keywordstyle=\color{blue!70},
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!60!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt
+}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+% Short title
+\shorttitle{TaarYa: A Pilot Hybrid Retrieval and Discovery-Ranking Layer}
+
+% Short author
+\shortauthors{A. Kumar, M. Mahapatra, M. Panigrahi, P. Yadav}
+
+% Main title of the paper
+\title{TaarYa: A Pilot Hybrid Retrieval and Discovery-Ranking Layer for Astronomy Research Workflows}
+
+\author[1]{Amit Kumar}[orcid=0009-0003-3362-5461]
+\credit{Conceptualization of this study, Methodology}
+\ead{akkmit9@gmail.com}
+
+\author[1]{Madhumita Mahapatra}[orcid=0000-0002-7372-8516]
+\cormark[1]
+\credit{Methodology, Review}
+\ead{madhumita2206@gmail.com}
+
+
+\author[1]{Monalisa Panigrahi}[orcid=0000-0002-4708-2977]
+\credit{Methodology, Review}
+\ead{mpanigrahi.2024@gmail.com}
+
+\author[1]{Piyush Yadav}[orcid=0000-0002-7679-7795]
+\credit{Review}
+\ead{dean.planning@delhitechnicalcampus.ac.in}
+
+\affiliation[1]{organization={Department of Computer Science and Engineering, Delhi Technical Campus},
+            addressline={Greater Noida},
+            postcode={201306},
+            country={India}}
+
+% Corresponding author text
+\cortext[1]{Corresponding author}
+
+\begin{abstract}
+A pilot research-software system, \textsf{TaarYa}, is described for combining spatial catalog queries, semantic retrieval of astronomy literature, graph-based context, and standards-oriented export in astronomy workflows. Its implementation uses PostgreSQL/Q3C, Qdrant, and Neo4j and exposes results through a REST API, VOTable, CSV, JSON, and SAMP. The contribution is a workflow integration prototype; this study does not report a new astrophysical discovery or establish that the ranking heuristic identifies scientifically useful objects.
+
+Following datastore reconciliation across PostgreSQL, Qdrant, and Neo4j (\nStoreStarGap{} star discrepancy and \nStorePaperGap{} paper discrepancy), the live database contains \nStarsReal{} real Gaia DR3 catalog stars plus \nStarsSynthetic{} synthetic benchmark fixture stars across \nClusterNodes{} seeded sky regions, matched by \nStarNodes{} Star nodes, \nClusterNodes{} Cluster nodes, \nPapersQdrant{} Qdrant paper embeddings (\nPaperNodes{} Neo4j Paper nodes), \nMemberOfEdges{} cone-bounded \texttt{MEMBER\_OF} edges, \nCoversEdges{} \texttt{COVERS} edges, and \nMentionedInEdges{} cluster-mediated heuristic \texttt{MENTIONED\_IN} edges. Evaluation separates software checks from external-catalog tests. Under the fixed \benchOverallTotal{}-prompt software regression suite on this reconciled corpus, \benchOverallPass{}/\benchOverallTotal{} prompts (\benchOverallRate{}) pass project checks, including 16/16 semantic checks and 7/7 hybrid checks; an earlier archived ablation over three populated regions had higher descriptive P@10 (0.633 vs.\ 0.433) and MRR (0.669 vs.\ 0.502) for spatial-plus-semantic retrieval without graph expansion, though broad intervals preclude inference. Two external-catalog benchmarks test specific components quantitatively: across \nMembClusters{} real Gaia DR3 open-cluster cones referenced to Hunt \& Reffert (2023), cone-seeded \texttt{MEMBER\_OF} edges show mean purity \edgesPrecision{} (Jaccard \medianJaccardEdgesCone{} against raw cone queries), and graph Personalized PageRank from 10 bright ($G \le 16$) seed members (\text{AP} = \graphPPRAP{}) does not improve over a simple seed bounding window (\text{AP} = \seedBoxAP{}) or Mahalanobis shrinkage distance (\text{AP} = \seedMahalanobisAP{}; Holm-adjusted $p = 0.104$, not significant). On \toiNStars{} labelled NASA Exoplanet Archive TOI stars, adding a Gaia neighbor-density feature to target covariates plus Galactic latitude yields $\Delta\text{AUC} = +\toiDeltaAUC{}$ \toiDeltaCI{}, which is statistically detectable but practically negligible ($< 0.02$). The system should therefore be treated as a verifiable workflow integration prototype whose ranking and scientific utility still require user-centered evaluation.
+\end{abstract}
+
+\begin{highlights}
+\item Reconciles spatial (PostgreSQL/Q3C), vector (Qdrant), and graph (Neo4j) stores with zero star or paper discrepancy (\nStarsReal{} real + \nStarsSynthetic{} fixture stars; \nPapersQdrant{} papers).
+\item Separates software regression checks (\benchOverallPass{}/\benchOverallTotal{} passing on the reconciled snapshot) and three-region ablation from external-catalog validation.
+\item Evaluates \nMembClusters{} real Gaia DR3 open-cluster cones against Hunt \& Reffert (2023): unranked cone edges dilute purity to \edgesPrecision{}, and graph PPR adds no gain over a seed box.
+\item Shows across \toiNStars{} NASA Exoplanet TOI targets that general Gaia neighbor density adds negligible vetting power ($\Delta\text{AUC} = +\toiDeltaAUC{}$) once Galactic crowding $|b|$ is controlled.
+\item Ranking heuristics include synthetic calibration and have not been validated against independent expert-labelled scientific targets.
+\end{highlights}
+
+\begin{keywords}
+astronomical databases \sep information retrieval \sep virtual observatory \sep Gaia DR3 \sep SAMP \sep VOTable \sep knowledge graphs \sep semantic search \sep research software
+\end{keywords}
+
+\maketitle
+
+%% ================================================================
+\section{Introduction}
+\label{sec:intro}
+%% ================================================================
+Astronomy workflows commonly move between catalog services, literature search, and desktop analysis tools. Gaia DR3 provides astrometry and photometry for a very large source catalogue \citep{Vallenari2023, Lindegren2021}; services and tools such as SIMBAD \citep{Wenger2000}, VizieR \citep{Ochsenbein2000}, TOPCAT \citep{Taylor2005}, Aladin \citep{Bonnarel2000}, and SAOImage DS9 \citep{Joye2003} support important parts of this work. \textsf{TaarYa} explores whether a lightweight orchestration layer can bring spatial catalog retrieval, literature search, optional graph context, and data handoff into one workflow. It is intended as a prototype for individual astronomy researchers and small research groups who already use established catalog and desktop tools.
+
+The contribution is a systems integration and an inspectable prototype, rather than a new astrophysical method or result. The transparent discovery score combines familiar astrometric, photometric, and kinematic indicators; it is a configurable prioritisation heuristic, not a validated classifier or substitute for expert assessment. This paper does not claim that hybrid retrieval generally improves scientific retrieval. The archived experiment reports higher aggregate ranking metrics for one configuration on three data-covered regions, while graph expansion lowers P@10 under the experiment's anomaly-based relevance labels.
+
+Following store reconciliation, the repository's live catalog snapshot contains \nStarsReal{} real Gaia DR3 rows (explicitly separated from \nStarsSynthetic{} synthetic benchmark fixture rows) across \nClusterNodes{} seeded sky regions, matched identically in Neo4j (\nStoreStarGap{} star discrepancy). Region selection was purposeful rather than probabilistic, and the subset must not be described as representative of Gaia DR3 or used to infer population-level performance. Section~\ref{sec:dataset} details the selection information, reproducibility limits, and snapshot segregation between observed and synthetic records.
+
+\textsf{TaarYa} provides four components in its current state in the repository:
+
+\begin{enumerate}
+    \item Spatial retrieval through PostgreSQL/Q3C and literature retrieval through Qdrant, coordinated by a common service layer; Neo4j can provide graph context.
+    \item A configurable, rule-based ranking heuristic with \texttt{strict}, \texttt{balanced}, and \texttt{aggressive} profiles.
+    \item Workflow interfaces including REST, VOTable/CSV/JSON export, SAMP handoff, and prototype helpers for DS9, MESA, and CASA.
+    \item An evaluation harness and archived artifacts that expose current behavior and limitations, but do not yet provide independent scientific validation.
+\end{enumerate}
+
+The remainder of the paper reviews related tools, describes the architecture and data construction, formalises the ranking heuristic, and reports the available benchmark and ablation results. It then discusses workflow integration, scalability, and the evidence still needed to assess scientific utility.
+
+%% ================================================================
+\section{Related Work}
+\label{sec:related}
+%% ================================================================
+
+The basic astronomy information is provided by \textbf{SIMBAD} \citep{Wenger2000} and \textbf{VizieR} \citep{Ochsenbein2000}, reliable access to object identifiers, catalog content and bibliographic links in systems. Neither was designed as a retrieval-time candidate prioritisation layer; querying, cross-matching, ranking, and literature synthesis are left to the user.
+
+\textbf{TOPCAT} \citep{Taylor2005}, \textbf{Aladin} \citep{Bonnarel2000}, and \textbf{SAOImage DS9} \citep{Joye2003} sit at the centre of expert desktop workflows through inspection, cross-matching, visualisation, and image-level analysis. These tools are so well established that replacing them is not a sensible goal. The realistic research question is how to supply them with better candidate lists and richer context---which is what \textsf{TaarYa} attempts.
+
+\textbf{Astroquery} \citep{Ginsburg2019} exposes archive access through Python APIs. It is genuinely useful, but it still requires the user to write all orchestration, ranking, and export logic by hand.
+
+\textbf{Machine-learning and LLM-based astronomy assistants} have shown real promise for natural-language scientific exploration \citep{UniverseTBD2023, Nguyen2023}. Most such systems are either decoupled from live retrieval backends or focused on narrative question answering rather than reproducible data access and desktop-tool handoff. Retrieval-augmented generation has begun to address this gap  \citep{Lewis2020}, but astronomy-specific implementations remain uncommon.
+
+\textbf{astroML} \citep{VanderPlas2012} has paid attention to statistical analysis methods, but not retrieval orchestration or workflow integration. Parameter estimation techniques such as \textbf{AstroNN} \citep{Leung2019} and related neural based methods are designed for parameter estimation from spectra. They are not the same as the retrieval layer of \textsf{TaarYa}, but they complement it in the spectral estimation.
+
+For catalog-scale data access, \citet{Riello2021} and \citet{Fabricius2021}  provide the ranking of the contexts in which Gaia DR3 quantities are used for photometric and astrometric calibration, on which the ranking heuristic depends. At the scale required for semantic retrieval, it is necessary to employ nearest neighbour search. In particular, the indexing system used by Qdrant is based on the HNSW algorithm \citep{Malkov2020} which is well-suited to 384-dimensional vectors.
+
+This is the amount of space devoted to embedding. \textsf{TaarYa} is situated at the crossroads of information retrieval and scientific workflow support. It adds a software architecture that merges several retrieval modes-one grounded in the hybrid dense‑and‑sparse retrieval paradigm \citep{Karpukhin2020}-with an explicit prioritisation layer and export standards compatible with established practice.
+
+%% ================================================================
+\section{System Architecture}
+\label{sec:architecture}
+%% ================================================================
+
+Figure~\ref{fig:architecture} summarises the architecture. The system consists of four working layers, namely: external tool interoperability, query orchestration, three specialised retrieval backends, and the ranking and-provenance layer.
+
+\begin{figure}[pos=htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs/fig-architecture.tex}}
+\caption{\label{fig:architecture}\textsf{TaarYa} architecture showing four functional layers. The discovery-ranking and provenance layer is placed \emph{between} the retrieval backends and the external tool interoperability layer which allows results to be ranked and then natively pushed into the desktop workflow.}
+\end{figure}
+
+%% ----------------------------------------------------------------
+\subsection{Retrieval Backends}
+\label{sec:retrieval}
+%% ----------------------------------------------------------------
+
+\subsubsection{Spatial backend}
+The stellar catalog data is accessed by the spatial backend, implemented using PostgreSQL with the Q3C extension \citep{Koposov2006}. Q3C applies a quad‑tree cube algorithm to index the celestial sphere, enabling cone‑search queries in $O(\log N)$ time for a catalog of $N$ sources with no overhead of spherical geometry. The orchestration layer employs \textsf{Astropy} \citep{AstropyCollaboration2022} for frame conversion and representation. When external dust‑map dependencies are available, the optional photometric‑correction module applies SFD‑based reddening estimates \citep{Schlegel1998}; otherwise, a coarse approximation is used. The use of the photometric correction should be considered as an optional enhancement.
+
+
+\subsubsection{Semantic backend}
+Literature retrieval uses Qdrant \citep{Qdrant2023}, a vector database built for approximate nearest-neighbour search at scale \citep{Malkov2020}. The ingestion code embeds the concatenated paper title and abstract using \texttt{all-MiniLM-L6-v2} \citep{Reimers2019, Wang2020MiniLM} to produce 384-dimensional vectors, which are retrieved by cosine similarity. Following store reconciliation, Qdrant indexes \nPapersQdrant{} paper embeddings matching Neo4j's \nPaperNodes{} Paper nodes (\nStorePaperGap{} paper gap); an immutable query-by-query arXiv provenance manifest was not archived at ingestion time, so the exact historical collection cannot be independently reconstructed from scratch. The 16/16 semantic pass result measures the benchmark's built-in acceptance checks, not agreement with independent astronomer relevance judgements.
+
+\subsubsection{Graph backend}
+Graph-structured data are stored in Neo4j \citep{Robinson2015} with node types for stars, papers, clusters, and alerts, connected by \texttt{MEMBER\_OF}, \texttt{MENTIONED\_IN}, \texttt{COVERS}, \texttt{NEAR\_ALERT}, and \texttt{CITES} relationships. Star-to-paper linking uses a multi-strategy approach: (1)~explicit Gaia DR2/DR3 prefix matching with proximity-gated bare integer filtering to reduce false positives, (2)~catalog identifier extraction (HD, HIP, TYC, 2MASS, TIC, GJ, LHS) with resolution via SIMBAD or local coordinate maps, and (3)~common star name matching against a curated list of IAU names. This replaces the previous single-regex approach and improves link precision at the cost of requiring external name resolution for non-Gaia identifiers.
+
+Following store reconciliation, the live Neo4j graph holds \textbf{\nStarNodes{}} Star nodes, \textbf{\nPaperNodes{}} Paper nodes, and \textbf{\nClusterNodes{}} seeded sky-region Cluster nodes (of which 7 map to published open clusters in \citealp{Hunt2023}, while the remainder cover OB associations, globular clusters, Magellanic fields, and calibration fields), with \textbf{\nMemberOfEdges{}} cone-bounded \texttt{MEMBER\_OF} edges and \textbf{\nCoversEdges{}} \texttt{COVERS} edges. Primary datastores have been reconciled to zero discrepancy: PostgreSQL holds \nStarsReal{} real catalog stars plus \nStarsSynthetic{} synthetic benchmark fixture stars, matching Neo4j's \nStarNodes{} Star nodes (\nStoreStarGap{} gap), while Qdrant's \nPapersQdrant{} embeddings match Neo4j's \nPaperNodes{} Paper nodes (\nStorePaperGap{} gap). All ingestion paths trigger incremental Neo4j synchronisation via \texttt{sync\_graph\_incremental()} in \texttt{src/ingestion/graph\_ingest.py} when \texttt{GRAPH\_AUTO\_SYNC} is enabled, alongside \texttt{POST /api/ingest/graph} and \texttt{scripts/reconcile\_stores.py}.
+
+A critical graph-precision fix was applied to \texttt{find\_related\_stars()}, which previously used a wildcard multi-hop traversal (\texttt{[*1..2]}) that matched \emph{any} relationship type and returned up to thousands of unrelated stars per query, degrading Full Hybrid precision below Spatial-Only in the ablation study. The fix restricts traversal to explicit 1-hop cluster membership: \texttt{Star}${\to}$\texttt{MEMBER\allowbreak\_OF}${\to}$\texttt{Cluster}${\leftarrow}$\texttt{MEMBER\allowbreak\_OF}${\leftarrow}$\texttt{Star}.
+
+The \texttt{MENTIONED\_IN} edge count is \textbf{\nMentionedInEdges{}}, populated using the cluster-mediated heuristic (confidence=0.6) linking papers that reference a cluster to its brightest member stars. This heuristic reflects cluster-level topicality rather than verified star-level bibliographic citations; explicit citation extraction with trained astronomy NER or authoritative bibliography resolution remains necessary before star-level provenance can be claimed.
+
+\begin{figure}[pos=htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs/fig-graph-schema.tex}}
+\caption{\label{fig:graph_schema}Neo4j knowledge graph schema with reconciled snapshot node and edge counts. Nodes represent four entity types; edges encode cone-bounded cluster membership, cluster-mediated heuristic paper--star mentions, paper--cluster coverage, spatial alert proximity, and bibliographic citations.}
+\end{figure}
+
+%% ----------------------------------------------------------------
+\subsection{Uncertainty Propagation}
+\label{sec:uncertainty}
+%% ----------------------------------------------------------------
+
+The repository contains tools to add uncertainty estimates to derived physical quantities. Let a star with Gaia $G$-band apparent magnitude $G$ and parallax $\parallax$ in milliarcseconds. The absolute magnitude is then estimated using the distance modulus in this case as follows:
+\begin{equation}
+M_G = G - 5\log_{10}\!\left(\frac{d}{\SI{10}{pc}}\right)
+     = G + 5 + 5\log_{10}\!\left(\frac{\parallax}{\SI{1000}{mas}}\right).
+\label{eq:mg}
+\end{equation}
+
+Suppose that the uncertainty associated with $G$ is $\sigma_G$ and the uncertainty with $\parallax$ is $\sigma_\parallax$. Assuming the two to be independent, the first‑order error‑propagation (delta method) yields:
+\begin{align}
+\operatorname{Var}(M_G)
+ &\approx \left(\frac{\partial M_G}{\partial G}\right)^{\!2}\!\sigma_G^{2}
+   + \left(\frac{\partial M_G}{\partial \parallax}\right)^{\!2}\!\sigma_{\parallax}^{2} \label{eq:delta_method} \\[4pt]
+ &= \sigma_G^{2}
+   + \left(\frac{5}{\parallax \ln 10}\right)^{\!2}\!\sigma_{\parallax}^{2},
+\end{align}
+since $\partial M_G/\partial G=1$ and $\partial M_G/\partial \parallax=5/(\parallax\ln 10)$. This yields the propagated uncertainty
+\begin{equation}
+\sigma_{M_G} = \sqrt{\sigma_G^{2}
+      + \left(\frac{5}{\parallax\,\ln 10}\right)^{\!2}\sigma_{\parallax}^{2}} .
+\label{eq:mgerr}
+\end{equation}
+
+This is an approximation which is useful for moderate fractional parallax uncertainty, ($\sigma_\parallax / \parallax \lesssim 0.2$). In the case of high relative parallax error, a full Bayesian treatment like \citet{BailerJones2021} is preferable. \citet{BailerJones2021} as it introduces a parallax error bias of order $\sigma_\parallax^2 / \parallax$, which is insignificant for parallax SNR~$>5$ but can be significant for wide binaries, distant giants, or sources with $\parallax / \sigma_\parallax < 3$. The equation~\eqref{eq:mgerr} is a pilot-grade indicator of distance posterior and not a strict distance posterior.
+
+
+%% ----------------------------------------------------------------
+\subsection{Provenance and Reproducibility}
+\label{sec:provenance}
+%% ----------------------------------------------------------------
+
+The Implementation records are metadata about the practical execution of the implementation: session identifier, UTC timestamp, query type, query parameters, system version (using pyproject.toml SHA-256 hash truncated to 16 characters), LLM model identifier, embedding model name, and backend hosts. The \texttt{ResearchProvenanceLogger} class outputs a \texttt{.zip} session bundle containing a machine-readable \texttt{manifest.json} and all generated result files, suitable for attachment to a publication or sharing with collaborators.
+
+This is enough to reproduce experiments of a repository quickly and lightly. It is not a complete W3C PROV compliant provenance framework \citep{Belhajjame2013}.
+
+A snapshot verification helper (\texttt{snapshot\_counts.py}) queries PostgreSQL, Neo4j, and Qdrant directly to produce \texttt{results/counts.json}, explicitly separating observed catalog records from synthetic benchmark fixture rows. Quantitative claims in this manuscript are bound to verified JSON artifacts via auto-generated LaTeX macros and checked with an AST/regex number audit (\texttt{audit\_numbers.py}).
+
+%% ================================================================
+\section{Dataset Construction}
+\label{sec:dataset}
+%% ================================================================
+
+Following datastore reconciliation, PostgreSQL holds \nStarsReal{} real catalog stars associated with Gaia DR3 \citep{Vallenari2023}, alongside \nStarsSynthetic{} synthetic benchmark fixture stars and injected anomaly examples, across \nClusterNodes{} seeded sky regions (matched identically in Neo4j with \nStoreStarGap{} star gap). Snapshot auditing separates archival Gaia records from synthetic fixtures at the table/aggregate level, though the initial purposive seeding step does not provide an immutable query-by-query reconstruction log and should not be interpreted as a clean, independently reproducible probability sample of Gaia DR3.
+
+The subset is a prototype corpus, not a probability sample. It was assembled from selected sky regions to exercise different query paths. No claim of representativeness is made, and its size alone does not establish that the evaluation is sufficient for system validation. No benchmark-specific hardware inventory or resource measurement was preserved in the available run artifacts; hardware feasibility and performance portability therefore remain unmeasured.
+
+\subsection{Sampling Strategy}
+\label{sec:sampling}
+
+The regions were chosen purposively to cover several types of environment:
+
+\begin{itemize}
+    \item \textbf{Nearby open clusters} (Hyades, Pleiades, Coma Berenices, Praesepe): well-studied populations with known membership, useful for testing cluster-aware retrieval, membership-edge construction, as well as cluster-aware search in general.
+    \item \textbf{OB associations and young clusters} (Orion~OB1, NGC~2516, Alpha~Persei, IC~2391): regions with a mixture of hot massive and pre-main sequence stars, and embedded populations, using the colour-extreme and RUWE signal families.
+    \item \textbf{Magellanic Cloud fields}: distance extremes where the sparse parallax signal-to-noise is low, pushing the boundaries of uncertainty propagation from section~\ref{sec:uncertainty} with the lowest signal-to-noise ratio.
+
+    \item \textbf{High-latitude calibration regions}: low stellar density, for testing the local density signal (S6), and ensuring that sparse-field queries return meaningful results.
+    \item \textbf{Galactic Center direction}: crowded, high-extinction fields, that are difficult for the photometric correction module and are also difficult for the RUWE-based quality filter.
+\end{itemize}
+
+The described ingestion rule retained cone-search results satisfying $\parallax / \sigma_\parallax \ge 5$, without magnitude or colour cuts. The repository does not bundle an immutable source-ID manifest covering all \nClusterNodes{} initial regions at acquisition time, so independent reconstruction of the legacy \nStarsReal{}-row real corpus is not deterministic; by contrast, the external Gaia DR3 evaluation cones used in Section~\ref{sec:membership_eval} and Section~\ref{sec:retrieval_benchmark} are shipped with full per-file SHA-256 manifests and deterministic selection rules.
+
+The benchmark description reports 40 injected anomalous examples (10 each for high RUWE, blue colour, red colour, and high proper motion) in addition to the \nStarsSynthetic{} synthetic fixture rows. Such injected cases can test whether implementation rules behave as specified, but cannot estimate precision or recall on naturally occurring Gaia sources. The archived discovery evaluation also includes synthetic calibration; it is not independent confirmation of the ranking heuristic.
+
+\subsection{Scope and Reproducibility of the Corpus}
+\label{sec:sufficient}
+
+The available corpus supports software-level checks on selected query paths. It does not establish that hybrid retrieval is generally better, that semantic search is reliable for astronomy users, or that the ranking identifies useful new candidates. A reproducible release should include the exact source-ID list, region definitions, TAP/ADQL queries, retrieval date, row provenance, synthetic-record flags, and checksums for the catalog and paper corpus. Until those artifacts are provided, corpus-level results should be treated as exploratory. No population statistics, completeness estimates, or Gaia-wide anomaly rates can be inferred from this dataset.
+
+%% ================================================================
+\section{Discovery Ranking}
+\label{sec:ranking}
+%% ================================================================
+
+The discovery ranker is a transparent, additive-signal heuristic prioritiser. It is not trained as a supervised classifier, and its output score is a ranking signal, not a calibrated posterior probability of astrophysical interest. The transparency: a user can check what terms raised a star in the ranking, and make adjustments to the profile.
+
+%% ----------------------------------------------------------------
+\subsection{Signal Families}
+\label{sec:signals}
+%% ----------------------------------------------------------------
+
+The implementation employ seven individual signal families.
+
+\medskip\noindent\textbf{(S1) Catalog-origin bonus.} For non-Gaia rows, there is a fixed bonus $b_{\mathrm{cat}}$ since just presence in the cross-catalog is a weak proxy for previous scientific interest.
+
+\medskip\noindent\textbf{(S2) Astrometric quality (RUWE).} The Renormalised Unit Weight Error is a normalised $\chi^2$ from the Gaia astrometric measurement solution \citep{Fabricius2021}. Multiple stellar objects can be indicated by Elevated RUWE ($\ge 1.4$), as well as unresolved multiplicity, object confusion activity or stellar activity. The scoring uses three thresholds:
+
+\[
+s_{\mathrm{ruwe}} =
+\begin{cases}
+b_{\mathrm{ruwe}}^{\mathrm{high}},  & \mathrm{RUWE} \ge 2.0, \\[2pt]
+b_{\mathrm{ruwe}}^{\mathrm{elev}},   & 1.4 \le \mathrm{RUWE} < 2.0, \\[2pt]
+b_{\mathrm{ruwe}}^{\mathrm{tight}}, & \mathrm{RUWE} < 0.9, \\[2pt]
+b_{\mathrm{ruwe}}^{\mathrm{miss}},  & \text{RUWE unavailable}.
+\end{cases}
+\]
+
+\medskip\noindent\textbf{(S3) Photometric colour extremes.} Blue or red $G_{\mathrm{BP}} - G_{\mathrm{RP}}$ values outside the main-sequence ridge are scored:
+\[
+s_{\mathrm{color}} =
+\begin{cases}
+b_{\mathrm{color}}, & (G_{\mathrm{BP}}-G_{\mathrm{RP}}) \le -0.1 \;\lor\; (G_{\mathrm{BP}}-G_{\mathrm{RP}}) \ge 2.8, \\
+b_{\mathrm{nocolor}}, & \text{colour unavailable}.
+\end{cases}
+\]
+
+\medskip\noindent\textbf{(S4) Kinematic signal.} Total proper motion $\mu = \sqrt{\mu_{\alpha^*}^2 + \mu_\delta^2}$ is compared against two thresholds:
+\[
+s_{\mathrm{motion}} =
+\begin{cases}
+b_{\mathrm{motion}}^{\mathrm{high}}, & \mu \ge \SI{80}{mas\,yr^{-1}}, \\[2pt]
+b_{\mathrm{motion}}^{\mathrm{mid}},  & \mu \ge \SI{40}{mas\,yr^{-1}}, \\[2pt]
+0, & \text{otherwise}.
+\end{cases}
+\]
+The $\SI{80}{mas\,yr^{-1}}$ threshold targets hyperrunaway and hypervelocity star candidates \citep{Brown2015}.
+
+\medskip\noindent\textbf{(S5) Brightness-distance inconsistency.} Apparent magnitude $G$ compared against the parallax-implied distance identifies objects that are either implausibly bright for their inferred distance or implausibly faint:
+\[
+s_{\mathrm{bright}\!-\!\mathrm{dist}} =
+\begin{cases}
+b_{\mathrm{bright}}, & G \le 10 \;\land\; d \ge \SI{500}{pc}, \\[2pt]
+b_{\mathrm{bright}}, & G \ge 16 \;\land\; d \le \SI{50}{pc}.
+\end{cases}
+\]
+
+\medskip\noindent\textbf{(S6) Local stellar density.} A bounded bonus proportional to the number of neighbours $k_i$ within a fixed angular radius:
+\[
+s_{\mathrm{density},i} = \min\!\bigl(\alpha\,(k_i - 1)_+,\; \alpha_{\max}\bigr),
+\quad (x)_+ \equiv \max(x, 0).
+\]
+
+\medskip\noindent\textbf{(S7) Cross-match overlap.} A bounded affine function of the number $n_i$ of distinct catalog overlaps:
+\[
+s_{\mathrm{xmatch},i} = \min\!\bigl(b_0 + n_i\,b_1,\; b_{\max}\bigr).
+\]
+
+%% ----------------------------------------------------------------
+\subsection{Score Aggregation}
+\label{sec:score_agg}
+%% ----------------------------------------------------------------
+
+For candidate $i$, the aggregate score sums all applicable signal terms, capped at $S_{\max}=100$:
+
+\begin{equation}
+S_i = \min\!\Bigl(\sum_{j=1}^{7} s_{j,i},\; S_{\max}\Bigr).
+\label{eq:score}
+\end{equation}
+
+The repository implements three named profiles. Table~\ref{tab:profiles} gives the complete weight tables.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Discovery-ranking profile weights (dimensionless scoring units). The \textit{strict} profile is optimised for precision; \textit{balanced} is the default; \textit{aggressive} amplifies all signals for maximum recall.}
+\label{tab:profiles}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Signal weight} & \texttt{strict} & \texttt{balanced} & \texttt{aggressive} \\
+\midrule
+Catalog bonus ($b_{\mathrm{cat}}$) & 6.0 & 8.0 & 11.0 \\
+RUWE missing ($b_{\mathrm{ruwe}}^{\mathrm{miss}}$) & 1.0 & 1.5 & 2.0 \\
+RUWE high / $\ge 2.0$ ($b_{\mathrm{ruwe}}^{\mathrm{high}}$) & 14.0 & 16.0 & 18.0 \\
+RUWE elevated / $\ge 1.4$ ($b_{\mathrm{ruwe}}^{\mathrm{elev}}$) & 8.0 & 9.0 & 11.0 \\
+RUWE tight / $<0.9$ ($b_{\mathrm{ruwe}}^{\mathrm{tight}}$) & 1.5 & 2.0 & 2.5 \\
+Colour extreme ($b_{\mathrm{color}}$) & 10.0 & 10.5 & 11.5 \\
+Colour unavailable ($b_{\mathrm{nocolor}}$) & 2.5 & 3.5 & 4.5 \\
+Motion high / $\ge 80\,$mas yr$^{-1}$ ($b_{\mathrm{motion}}^{\mathrm{high}}$) & \textbf{14.0} & \textbf{12.0} & \textbf{14.0} \\
+Motion mid / $\ge 40\,$mas yr$^{-1}$ ($b_{\mathrm{motion}}^{\mathrm{mid}}$) & 7.0 & 6.0 & 7.0 \\
+Brightness-distance anomaly ($b_{\mathrm{bright}}$) & 5.0 & 5.5 & 6.5 \\
+Density scale ($\alpha$) & 0.15 & 0.20 & 0.28 \\
+Density cap ($\alpha_{\max}$) & 1.2 & 1.8 & 2.8 \\
+Cross-match base ($b_0$) & 2.0 & 2.5 & 3.5 \\
+Cross-match per-catalog ($b_1$) & 0.6 & 0.8 & 1.0 \\
+Cross-match cap ($b_{\max}$) & 3.0 & 4.0 & 5.5 \\
+Catalog-overlap bonus & 0.4 & 0.5 & 0.8 \\
+Catalog-overlap cap & 1.5 & 1.8 & 2.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \texttt{strict} profile assigns \emph{higher} weight to the high-motion signal ($14.0$), and is designed for precision-focused anomaly detection, where motion-based candidates are expected to score above average cross-match candidates. The \texttt{balanced} profile assigns a slightly lower weight to the high-motion signal ($12.0$), while placing its \emph{highest} weight on the catalog bonus, reflecting a recall-oriented scenario in which signals from known catalog items are preferred.
+
+
+Each scored candidate carries a human-readable \texttt{reasons} list identifying which signal families contributed, so a user can verify that a high-scoring candidate rose because of real kinematic anomalies rather than, say, a missing-colour bonus.
+
+%% ----------------------------------------------------------------
+\subsection{Robustness to Scoring Assumptions}
+\label{sec:robustness}
+%% ----------------------------------------------------------------
+
+A multi-seed Monte Carlo utility is provided in the repository for characterising stability of the ranking in the presence of small weight perturbations. For candidate $i$ over $M$ perturbation runs: we sample weight perturbations from a uniform distribution on $\pm\epsilon$ of each nominal weight:
+
+\begin{equation}
+\bar{S}_i = \frac{1}{M}\sum_{m=1}^{M} S_i^{(m)},
+\qquad
+\sigma_i = \sqrt{\frac{1}{M}\sum_{m=1}^{M}\bigl(S_i^{(m)} - \bar{S}_i\bigr)^2}.
+\label{eq:robustness}
+\end{equation}
+
+The candidates with high $\sigma_i$ relative to $\bar{S}_i$ require a special degree of caution because they are more sensitive to assumptions concerning the weights. This is currently provided as a diagnostic tool in the current repository, but the main evaluation is yet to archive full robustness sweeps with benchmark results.
+
+\begin{prop}[Monotonicity of the aggregate score]
+Let $J$ be a set of indices. If for each applicable signal weight for candidate $i$ the weight is greater than or equal to the corresponding weight for candidate $j$, and at the same time there exists a signal weight $\alpha$ such that $w_i(\alpha) > w_j(\alpha)$, then, provided neither of the scores is capped at $S_{\max}$, we have $S_i > S_j$ for any two candidates $i$ and $j$.
+\end{prop}
+\begin{cor}
+The more signal families a candidate has, the higher its score; the fewer signal families, the lower its score. This guarantees ranking consistency when profiles are substituted.
+\end{cor}
+
+
+%% ----------------------------------------------------------------
+\subsection{Proper Motion Reference Frames}
+\label{sec:pm}
+%% ----------------------------------------------------------------
+
+Proper motions (PMs) are reported in the ICRS reference system by Gaia DR3. The total proper motion used in signal (S4) is the invariant scalar:
+
+\begin{equation}
+\mu = \sqrt{\mu_{\alpha^*}^2 + \mu_\delta^2},
+\label{eq:pm}
+\end{equation}
+
+where $\mu_{\alpha^*} = \mu_\alpha \cos\delta$ corrects for meridian convergence. This is the typical invariant proper motion for spherical astronomy, which can be used as a kinematic diagnostic in the Toomre diagram and the UV-plane distribution.
+
+The $\SI{80}{mas\,yr^{-1}}$ threshold in the \texttt{strict} profile matches approximately the boundary used by \citet{Brown2015} to identify hypervelocity star candidates in GALAH DR3. Reaching $\mu > \SI{80}{mas\,yr^{-1}}$ at the distances of most Gaia stars requires either genuinely high tangential velocity ($\gtrsim \SI{600}{km\,s^{-1}}$ at 1 kpc) or proximity to the ecliptic poles. The \texttt{strict} profile is therefore most sensitive to genuine kinematic outliers in low-density fields near the ecliptic poles.
+
+%% ================================================================
+\section{Evaluation}
+\label{sec:evaluation}
+%% ================================================================
+
+%% ----------------------------------------------------------------
+\subsection{Software Regression Benchmark Design}
+\label{sec:benchmark_design}
+%% ----------------------------------------------------------------
+
+The repository ships a fixed suite of \benchOverallTotal{} prompts in \texttt{eval/benchmark\_queries.json} and execution records in \texttt{eval/benchmark\_results.json}, recomputed deterministically into \texttt{results/benchmark.json} via \texttt{verify\_benchmark.py}. The suite contains spatial (14), semantic (16), discovery (13), and hybrid (7) prompts. This is a software regression test set rather than a probability sample: family sizes are uneven, prompts and acceptance rules were authored within the project, the underlying corpus includes \nStarsSynthetic{} synthetic fixture rows, and no independent expert relevance labels or comparison against an established astronomy workflow were used.
+
+Each prompt is assigned pass, partial, or fail based on query-specific expected counts or output checks. The reported 16/16 semantic passes mean that these configured checks passed; they do not establish user-perceived relevance or outperform a lexical search baseline. The 14/16/13/7 distribution across the four families is unbalanced and does not support a single overall measure of astronomy-workflow effectiveness. Latencies reflect single-deployment runtime observations rather than hardware-normalized performance bounds. In particular, the present study makes no quantitative claim that TaarYa is faster or more effective than TOPCAT with manual filtering, or than a workflow built from VO services and PyVO.
+
+
+%% ----------------------------------------------------------------
+\subsection{Software Regression Results}
+\label{sec:results}
+%% ----------------------------------------------------------------
+
+Table~\ref{tab:benchmark} reports results for the full \benchOverallTotal{}-query software regression suite executed against the reconciled datastores. Figure~\ref{fig:benchmark_bar} visualises the pass/partial/fail distribution across families.
+
+\input{tables/benchmark.tex}
+
+\begin{figure}[pos=htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs/fig-benchmark-bar.tex}}
+\caption{\label{fig:benchmark_bar}Pass/partial/fail counts under the project's prompt-specific software regression checks on the reconciled datastores. The semantic 16/16 result reflects internal check satisfaction rather than independent relevance assessment; discovery outcomes reflect sparse extreme-anomaly counts in the catalog fixture.}
+\end{figure}
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Query family accounting for the \benchOverallTotal{}-prompt software regression suite.}
+\label{tab:query_accounting}
+\begin{tabular}{P{2.8cm}P{7.9cm}r}
+\toprule
+\textbf{Family} & \textbf{Description} & \textbf{Count} \\
+\midrule
+Spatial & Cone search, sky coverage, galactic plane & 14 \\
+Semantic & Literature search, author search, topic retrieval & 16 \\
+Discovery & Anomaly detection, proper motion, colour outliers & 13 \\
+Hybrid & Multi-backend with discovery profiles & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Spatial tasks (9/14 pass, 1 partial).} Spatial queries achieve 9 passes and 1 partial outcome on the reconciled catalog including \nStarsSynthetic{} synthetic fixture entries across benchmark cluster fields. This demonstrates behavior on the configured test fixture rather than full-sky coverage; the remaining four failures target sky regions not populated in the snapshot.
+
+\textit{Semantic tasks (16/16 pass).} All 16 prompts passed their configured checks for topic-based literature search, author queries, or cross-domain retrieval. Prompts were not independently judged for relevance, and no lexical or expert-curated baseline was evaluated. Figure~\ref{fig:semantic_sim} shows top similarity scores for this fixed query set; these scores are model similarities, not calibrated probabilities of relevance.
+
+\begin{figure}[pos=htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs/fig-semantic-sim.tex}}
+\caption{\label{fig:semantic_sim}Top cosine similarity scores recorded for the fixed set of 16 semantic prompts. Similarity values are model scores, not calibrated relevance probabilities; the prompts were not independently judged against an expert-labelled literature set.}
+\end{figure}
+
+\textit{Discovery tasks (1/13 pass, 5 partial).} The low discovery pass rate and use of injected examples do not establish scientific precision or recall. The heuristic uses threshold-based indicators such as RUWE, colour, and proper motion; it has not been compared with independent labels or an expert workflow.
+
+\textit{Hybrid tasks (7/7 pass).} These checks exercise the end-to-end software path from cone search to a ranked result with literature context against seeded fixture clusters. They validate multi-backend software execution rather than independent scientific usefulness.
+
+%% ----------------------------------------------------------------
+\subsection{Information Retrieval Ablation Study}
+\label{sec:ablation}
+%% ----------------------------------------------------------------
+
+We report the archived ablation as an exploratory comparison of four retrieval configurations in five planned regions (Hyades, Pleiades, Orion OB1, Galactic Center, and High Latitude). Galactic Center and High Latitude contained no stars and were excluded, leaving three evaluable regions. Regions, rather than individual stars, are the independent units shown in the archived aggregate; the small number of regions limits any inference beyond these cases.
+
+Following standard information-retrieval definitions \citep{Manning2008, Jarvelin2002}, Table~\ref{tab:ablation} reports P@10, R@10, F1@10, MRR, and nDCG@10 using anomaly-threshold relevance labels derived from catalog attributes, rather than from the ranking score. These labels are operational proxies, not expert assessments of scientific interest. Semantic-only retrieval returns papers rather than stars, so its star-ranking metrics are not applicable; zeros in earlier versions of the table reflected a cross-type comparison and should not be interpreted as semantic-search failure.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Archived retrieval ablation (run dated 2026-04-29 in the result artifact): mean metrics across three data-covered regions. Relevance is defined by anomaly thresholds and is not an expert scientific judgement. Semantic-only results are papers, so star-ranking metrics are not applicable. Bold identifies the largest descriptive aggregate among configurations with comparable star outputs; it does not indicate statistical significance.
+}
+\label{tab:ablation}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Configuration} & \textbf{P@10} & \textbf{R@10} & \textbf{F1@10} & \textbf{MRR} & \textbf{nDCG@10} & \textbf{Lat. (s)} \\
+\midrule
+Spatial-Only                    & 0.433 & 0.006 & 0.013 & 0.502 & 0.437 & 0.026 \\
+Semantic-Only                   & --    & --    & --    & --    & --    & 8.053 \\
+\textbf{Hybrid (no graph)}      & \textbf{0.633} & \textbf{0.009} & \textbf{0.019} & \textbf{0.669} & \textbf{0.645} & 0.203 \\
+Full Hybrid                     & 0.433 & 0.006 & 0.013 & 0.502 & 0.426 & 2.053 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[pos=htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs/fig-ablation-bar.tex}}
+\caption{\label{fig:ablation_bar}Archived mean P@10, MRR, and nDCG@10 across three data-covered regions. Hybrid (no graph) has higher aggregate values than Spatial-Only in this small evaluation; Full Hybrid does not. Semantic-only metrics are not plotted because that configuration returns papers, not star candidates. These descriptive results do not establish statistical significance or generalisability.}
+\end{figure}
+
+\noindent
+The archived aggregate is 0.633 P@10 and 0.669 MRR for Hybrid (no graph), versus 0.433 and 0.503 for Spatial-Only. The apparent relative differences (+46.2\% and +33.3\%) are descriptive comparisons over three regions, not evidence of a general performance gain. Region-level variation is substantial: Hybrid (no graph) P@10 is 1.0 in Hyades, 0.9 in Pleiades, and 0.0 in Orion OB1; its MRR is 1.0, 1.0, and 0.0075, respectively. The corresponding Spatial-Only P@10 values are 0.9, 0.4, and 0.0, and MRR values are 1.0, 0.5, and 0.0075. Thus, the observed aggregate difference is concentrated in two regions and absent in the third.
+
+The archived 1,000-resample bootstrap over the three region-level values gives P@10 intervals of [0.000, 0.900] for Spatial-Only and [0.000, 1.000] for Hybrid (no graph); MRR intervals are [0.008, 1.000] for both. The intervals are extremely broad because there are only three regions and should be treated as unstable descriptive summaries. They do not support a claim of statistical significance. The two unpopulated planned regions and the purposive region selection further limit generalisation.
+
+Full Hybrid adds cluster co-members through one-hop \texttt{MEMBER\allowbreak\_OF} traversal, but those additional stars are not preferentially anomalous under the chosen relevance labels. Its aggregate P@10 is 0.433, the same as Spatial-Only, while archived mean latency rises from 0.026 s to 2.053 s. This configuration therefore provides no demonstrated ranking benefit in this evaluation and incurs higher measured latency. Hybrid (no graph) also has higher recorded latency than Spatial-Only (0.203 s vs 0.026 s); without hardware details, warm-up policy, or repeated measurements, these timings are not portable performance estimates. The semantic-only latency is likewise not directly comparable because it retrieves a different result type and model-loading state is undocumented.
+
+An important methodological note:  In the previous version of the ablation harness, high \texttt{discovery\allowbreak\_score} values were used as ground truth relevance labels, which was circular. The default ground-truth builder has been updated to incorporate physical-anomaly criteria (thresholds of parallax, RUWE, colour and proper-motion from the Gaia catalog). The option \texttt{-{}-include-\allowbreak discovery-\allowbreak ground-truth} re-enables the previous behaviour for diagnostic purposes only.
+
+The ablation is a preliminary diagnostic of the current implementation, not evidence that fusion significantly improves retrieval over existing astronomy workflows. In particular, no comparison was made with TOPCAT cone-search plus manual filtering or with VO registry/catalog discovery using PyVO. Such baselines, evaluated on the same fixed queries and relevance labels, are necessary to determine whether the added components justify their complexity (Figure~\ref{fig:ablation_bar}).
+
+%% ----------------------------------------------------------------
+\subsection{Cluster Membership Graph Validation and Dilution Analysis}
+\label{sec:membership_eval}
+%% ----------------------------------------------------------------
+
+A central architectural claim of graph-augmented astronomical retrieval is that entity relationships such as \texttt{(Star)-[:MEMBER\_OF]->(Cluster)} enrich candidate retrieval with astrophysical context. Verifying graph utility therefore requires checking whether stored edges reflect physical cluster membership rather than spatial cone-query boundaries.
+
+Comparing seeded \texttt{MEMBER\_OF} edges against the seeding cone geometry across the \nMembClusters{} real open-cluster evaluation cones (referenced to \citealt{Hunt2023}, membership probability $p \ge 0.7$) yields a median Jaccard similarity
+\begin{equation}
+J(E_{\mathrm{graph}}, C_{\mathrm{cone}}) = \frac{|E_{\mathrm{graph}} \cap C_{\mathrm{cone}}|}{|E_{\mathrm{graph}} \cup C_{\mathrm{cone}}|} = \medianJaccardEdgesCone{}.
+\end{equation}
+Because the edges were populated directly from radial cone queries ($G \le 16$, $\varpi/\sigma_\varpi \ge 5$), every cone interloper received a membership edge. Across the \nMembClusters{} open-cluster cones, confirmed physical members account for a mean precision of only \edgesPrecision{} (Tables~\ref{tab:membership_diag} and~\ref{tab:membership_methods}). Consequently, over 97\% of stars linked by unranked cone-seeded \texttt{MEMBER\_OF} edges are unrelated field stars, explaining why graph expansion diluted precision in the Section~\ref{sec:ablation} ablation.
+
+\input{tables/membership_diag.tex}
+\input{tables/membership_methods.tex}
+
+%% ----------------------------------------------------------------
+\subsection{Cluster Member Retrieval Benchmark on Real Gaia DR3 Cones}
+\label{sec:retrieval_benchmark}
+%% ----------------------------------------------------------------
+
+To test whether graph propagation adds retrieval value over metric distance methods once field contamination is controlled, we formulated a leak-free cluster-member retrieval task on real Gaia DR3 cone fields: given 10 confirmed cluster members drawn from \citet{Hunt2023}, rank the remaining cone stars (excluding all seeds) in 3-D astrometric space ($\mu_{\alpha*}, \mu_\delta, \varpi$), averaged over 5 seed draws per cluster across \nConeStars{} cone stars and \nPublishedInCones{} published bright members.
+
+\paragraph{Sample Selection and Bright-Member Scope.}
+From a pre-specified sample of 30 open clusters within 1~kpc in \citet{Hunt2023} selected on total catalog count ($N \ge 100$), 5 were excluded prior to cone extraction for containing fewer than 100 members with $p \ge 0.7$, and 6 dense fields were excluded because they hit the 60{,}000-row TAP limit. An explicit crowding audit (\texttt{cone\_sample\_audit.py}) shows all six excluded dense fields lie in the Galactic plane ($|b|$ from $0.4^\circ$ to $5.6^\circ$, median $2.0^\circ$, versus median $|b| = 5.6^\circ$ for kept clusters; Mann--Whitney $p = 0.025$). Furthermore, due to the uniform $G \le 16$ magnitude and $\parallax/\sigma_\parallax \ge 5$ cuts, median published-member coverage inside the cones is $43\%$ (range $24$--$71\%$). All retrieval scores in Table~\ref{tab:retrieval} therefore apply specifically to compact open clusters in less crowded fields and to cluster members brighter than $G = 16$, which possess relatively small astrometric uncertainties.
+
+\input{tables/retrieval.tex}
+
+As summarised in Table~\ref{tab:retrieval}, unranked traversal of cone-seeded \texttt{MEMBER\_OF} edges yields mean $\text{AP} = \graphCurrentAP{}$, matching base cone purity. All seed-based astrometric rankers recover the bright hidden members ($G \le 16$) at $\text{AP} \approx 0.87$--$0.88$: the classical TOPCAT-style bounding box reaches \seedBoxAP{}, Ledoit--Wolf shrinkage Mahalanobis distance \citep{Ledoit2004} reaches \seedMahalanobisAP{}, $k$-nearest-seed ($k=3$) reaches 0.877, and Personalized PageRank ($\alpha = 0.85$) over an in-memory 3-D astrometric $k$-NN similarity graph reaches \graphPPRAP{}. Differences among seed-based methods ($\le 0.009$ AP) are small compared to the between-cluster bootstrap CI half-widths (about $\pm 0.045$) and well below the post-hoc $0.02$ AP practical threshold. Mahalanobis distance shows a raw paired shift of $\Delta\text{AP} = +0.009$ ($95\%$ CI $[0.002, 0.020]$, exact sign-flip permutation $p = 0.035$, W/L 15/4), which is practically negligible and not significant under Holm adjustment ($p = 0.104$), while Personalized PageRank yields $\Delta\text{AP} = +0.004$ ($[-0.009, 0.018]$, exact $p = 0.546$, W/L 11/8, Holm $p = 0.546$). In this setting (10 seeds, 3-D astrometric $k$-NN graph, compact clusters, bright members), we detect no gain; the confidence interval excludes improvements larger than about $0.02$ AP over a simple bounding window. Note also that the simplified 3-D astrometric HDBSCAN baseline operates without sky coordinates or full feature engineering and is not equivalent to the full \citet{Hunt2023} discovery pipeline.
+
+%% ----------------------------------------------------------------
+\subsection{Exoplanet Candidate (TOI) Vetting and Field Crowding}
+\label{sec:toi_vetting}
+%% ----------------------------------------------------------------
+
+A motivating use case for cross-matching transient candidates against Gaia DR3 is screening blended eclipsing binaries in large photometric apertures. The NASA Exoplanet Archive TOI catalog records \nTOICatalog{} candidates (\nTOICatalogPlanets{} confirmed/known planets, \nTOICatalogFP{} false positives). Across a pilot sample of \toiNStars{} labelled TOI host stars (\toiNPlanets{} planet assignments, \toiNFP{} false-positive assignments; first \toiNStars{} labelled targets in catalog order with cached Gaia DR3 neighbour queries inside $21''$, evaluated with 5-fold Stratified Group $K$-Fold CV grouped by TIC ID over 5 splits), we compared target covariates (transit depth, $T_{\mathrm{mag}}$, orbital period, transit duration, and absolute Galactic latitude $|b|$) against adding a Gaia neighbour flux-dilution ratio.
+
+\input{tables/toi.tex}
+
+Table~\ref{tab:toi} shows two main findings. First, baseline target covariates including Galactic latitude $|b|$ reach cross-validated $\text{AUC} = 0.740$ [0.688, 0.789], whereas the catalog neighbour-ratio feature alone performs at chance ($\text{AUC} = 0.527$ [0.462, 0.587]). Second, adding the Gaia catalog neighbour feature yields $\text{AUC} = 0.749$ [0.698, 0.797], a paired difference of $\Delta\text{AUC} = +\toiDeltaAUC{}$ \toiDeltaCI{}. Although statistically separated from zero, this margin falls below our pre-registered $0.02$ practical threshold, and planet loss at a matched 80\% false-positive rejection operating point is practically unchanged (0.435 without vs.\ 0.447 with the neighbour feature). General catalog neighbour density in Gaia therefore adds negligible vetting value beyond target properties and Galactic latitude crowding; operational vetting still requires pixel-level centroid analysis.
+
+%% ----------------------------------------------------------------
+\subsection{Synthetic Calibration: An Important Caveat}
+\label{sec:synthetic}
+%% ----------------------------------------------------------------
+
+The benchmark harness ensures that candidates in the discovery rank meet user-defined physical parameters (for example, $\mu > \SI{80}{mas\,yr^{-1}}$). This is a helpful self-check, but not a scientific verification. A candidate that passes the threshold has been measured to have high proper motion, but has not been independently confirmed as a hypervelocity or hyperrunaway star. This requires the use of radial-velocity measurements, kinematic traceback, and the comparison to Galactic potential models \citep{Brown2015, ElBadry2021}. The paper makes a clear distinction between \emph{synthetic calibration} (internal consistency of catalogs) and \emph{expert validation} (external truth).
+
+%% ================================================================
+\section{Hertzsprung-Russell Diagram and Stellar Population Classification}
+\label{sec:hr}
+%% ================================================================
+
+For a sample of stars returned by a cone search, \textsf{TaarYa} generates HR diagram data using Gaia DR3 photometry. Absolute magnitude $M_G$ is computed via Equation~\eqref{eq:mg} and BP--RP colour is $G_{\mathrm{BP}} - G_{\mathrm{RP}}$. Stars are classified into evolutionary populations using colour-magnitude thresholds derived from the main-sequence ridge and giant branch in Gaia DR3 colour-magnitude space \citep{Vallenari2023, Lindegren2021}.
+
+Table~\ref{tab:population} lists the classification rules. The following is a list of approximate ridges which are not a replacement for isochrone fitting.
+
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Population classification of stars by stellar colours and absolute $G$-band magnitude as derived from the BP-RP survey. Thresholds are approximations of the ridge-line in Gaia DR3 photometry and are designed for sample characterisation rather than for a precise evolutionary stage determination.}
+\label{tab:population}
+\begin{tabularx}{\textwidth}{@{}P{2.5cm}P{2.2cm}Y@{}}
+\toprule
+\textbf{BP--RP range} & \textbf{$M_G$ range} & \textbf{Population} \\
+\midrule
+$< -0.2$ & $< 2$ & Blue Supergiant \\
+$< -0.2$ & $\ge 2$ & Hot Subdwarf / Blue Straggler \\
+$[ -0.2, 0.5)$ & $< 4$ & Main Sequence (O--B) \\
+$[ -0.2, 0.5)$ & $\ge 4$ & White Dwarf Candidate \\
+$[0.5, 1.6)$ & $< 4$ & Giant / Subgiant \\
+$[0.5, 1.6)$ & $[4, 6)$ & Main Sequence (A--F) \\
+$[0.5, 1.6)$ & $\ge 6$ & Main Sequence (G) \\
+$[1.6, 2.7)$ & $< 5$ & K Giant \\
+$[1.6, 2.7)$ & $[5, 9)$ & Main Sequence (K) \\
+$\ge 2.7$ & $< 5$ & M Giant \\
+$\ge 2.7$ & $[5, 10)$ & M Dwarf \\
+$\ge 2.7$ & $\ge 10$ & Brown Dwarf Candidate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A quality filter is applied prior to population assignment: A star is retained only if its parallax signal to noise ratio $\parallax / \sigma_\parallax \ge 5$ ensuring at least modestly reliable parallax $M_G$ and implied distance. This is about the point where the distance uncertainty is greater than 20\%.
+
+The schematic diagram previously shown here has been removed because it contained no observed catalog points and duplicated the classification thresholds in Table~\ref{tab:population}. An empirical colour--magnitude plot should be added only when the exact source rows, quality cuts, and plotting script are released with the paper.
+
+%% ================================================================
+\section{Workflow Integration and Capability Maturity}
+\label{sec:workflow}
+%% ================================================================
+
+The tool \textsf{TaarYa} is most useful as a workflow layer. The best enforced path is:
+
+\begin{align*}
+\text{cone search} \;&\rightarrow\; \text{discovery-ranked shortlist} \\
+&\rightarrow\; \text{REST / VOTable / SAMP handoff}.
+\end{align*}
+
+Table~\ref{tab:interop} summarises the interoperability surface.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Current interoperability surface and maturity. The items labeled \emph{prototype} are items that work but haven't been tested against expert use cases.}
+\label{tab:interop}
+\begin{tabularx}{\textwidth}{@{}P{2.8cm}Yl@{}}
+\toprule
+\textbf{Interface} & \textbf{Current capability} & \textbf{Maturity} \\
+\midrule
+REST export & Cone-search, HR diagram, SIMBAD validation/filtering, catalog comparison & Implemented \\
+SAMP & Coordinate and table broadcast to VO-aware desktop tools & Implemented \\
+VOTable / CSV / JSON & Standard machine-readable formats for downstream tools & Implemented \\
+DS9 region export & Region file generation via API; XPA load optional & Implemented \\
+MESA inlist export & Stellar-evolution inlist generation with HR-diagram-based physical parameters & Implemented \\
+CASA helper & Measurement-set field listing and CRTF region export & Prototype \\
+Aladin deep links & URL-based Aladin Lite viewer launch with FOV and target & Implemented \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[pos=htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs/fig-workflow.tex}}
+\caption{\label{fig:workflow}End-to-end query workflow. A user query is routed by the orchestrator to one or more retrieval backends (spatial, semantic, graph). Results are merged and ranked by the discovery-ranking heuristic, then exported via standard formats (VOTable, CSV, JSON), broadcast via SAMP to desktop tools (TOPCAT, Aladin), or processed by domain-specific helpers (DS9 regions, MESA inlists, CASA cross-matching).}
+\end{figure}
+
+The MESA inlist exporter (\texttt{TaarYaMESA}) generates MESA stellar evolution input decks \citep{Paxton2011} parameterised by Gaia-derived estimates. Initial mass (estimated from BP--RP colour and $M_G$ from mass--luminosity relations on the main sequence) included in the inlist is the metallicity $Z$ (from catalog provenance: SMC/LMC/field), the effective temperature (from BP--RP colour), and the surface gravity $\log g$ (from mass via mass--luminosity relations on the main sequence). The inlist generated is a \emph{validated starting point} for MESA evolution runs, it is not as precise as spectroscopic parameter determination.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Capability maturity in the current repository state.}
+\label{tab:maturity}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.2cm}YP{2.2cm}@{}}
+\toprule
+\textbf{Capability} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+Spatial cone search & PostgreSQL/Q3C retrieval code & Implemented \\
+Semantic literature retrieval & Qdrant-backed vector search & Implemented \\
+Graph storage and cluster membership & Neo4j schema and utilities; \nStarNodes{} stars / \nPaperNodes{} papers / \nClusterNodes{} clusters (\nStoreStarGap{} star gap, \nStorePaperGap{} paper gap) & Implemented \\
+Graph auto-sync on ingestion & \texttt{GRAPH\allowbreak\_AUTO\allowbreak\_SYNC} flag; \texttt{POST /api/\allowbreak ingest/\allowbreak graph} and \texttt{reconcile\_stores.py} & Implemented \\
+Source-level star-to-paper linking & \texttt{MENTIONED\allowbreak\_IN} = \nMentionedInEdges{} after reconciliation (cluster-mediated heuristic) & Incomplete \\
+Discovery ranking heuristic & Retrieval code with profiles & Implemented \\
+VOTable/CSV/JSON export & Scientific API modules & Implemented \\
+SAMP broadcast & SAMP client and endpoints & Implemented \\
+SIMBAD cross-registration & \texttt{astroquery} utilities & Optional ext.\ dep. \\
+DS9 region export & API endpoint + XPA load & Implemented \\
+MESA inlist export & HR-diagram parameterised inlists & Implemented (proto.) \\
+CASA helper & MS field listing + CRTF region & Prototype \\
+HR diagram generation & Astropy-based generation & Implemented \\
+Uncertainty propagation & Delta-method $\sigma_{M_G}$ & Implemented \\
+Multi-seed robustness & Monte Carlo weight perturbation & Implemented (diag.) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ================================================================
+\section{Scalability and Deployment Considerations}
+\label{sec:scalability}
+%% ================================================================
+
+The current corpus is small, and the deployed end-to-end system has not been benchmarked at larger scales. The following section records the architectural options and separates them from demonstrated capacity.
+
+\subsection{Vector Retrieval Scaling}
+
+The semantic backend uses Qdrant with HNSW indexing \citep{Malkov2020}; the repository indexes \nPapersQdrant{} embeddings. The current paper does not measure index-build cost, memory use, throughput, or latency as the corpus grows. Qdrant's product-level capabilities do not establish the capacity or cost of this particular deployment.
+
+\subsection{Catalog Ingestion Scaling}
+
+PostgreSQL/Q3C provides indexed cone-search operations, but no full Gaia DR3 ingestion or billion-row benchmark was performed for this system. Ingestion time, index size, query latency, and concurrent-user behavior at larger catalog sizes remain unmeasured.
+
+\subsection{Graph Database Scaling}
+
+The repository reports graph counts for a limited corpus, but it contains no scale test for graph ingestion, traversal latency, memory use, or partitioning. Behavior at full-catalog scale cannot be inferred from the present deployment.
+
+\subsection{Scalability Projection}
+
+No latency projections are reported. Asymptotic properties of individual databases do not predict end-to-end performance for this pipeline, which also depends on ingestion, network, model-loading, graph expansion, and deployment configuration. A future scaling study should benchmark measured catalog sizes and report hardware, software versions, resource use, concurrency, and repeated-run distributions.
+
+\subsection{Batch Processing and Future Deployment}
+
+The ingestion code contains batch and resumable paths, but no full-catalog trial has established throughput, required resources, or operational cost. Full-catalog ingestion and parallel deployment are future experiments, not demonstrated capabilities.
+
+%% ================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+%% ================================================================
+
+The contribution of \textsf{TaarYa} is its integration of retrieval backends and astronomy-oriented workflow interfaces. The current evidence supports describing it as a verifiable prototype, not as a validated discovery system. The \benchOverallTotal{}-prompt benchmark is project-authored, uses uneven task-family counts, and lacks independent relevance labels. The three-region ablation uses three data-covered regions, excludes two unpopulated regions, and relies on threshold-based relevance; its aggregate differences are descriptive and region-dependent rather than establishing a general advantage over a spatial baseline.
+
+The graph traversal was narrowed to explicit one-hop cluster membership after an earlier wildcard traversal returned unrelated stars. Even with this restriction, unranked traversal across cone-seeded \texttt{MEMBER\_OF} edges dilutes retrieval purity to \edgesPrecision{} across \nMembClusters{} real Gaia DR3 open clusters because edges mirror ingestion cone boundaries (\medianJaccardEdgesCone{} Jaccard). Moreover, on compact clusters and bright members ($G \le 16$), Personalized PageRank over a 3-D astrometric $k$-NN graph (\graphPPRAP{}) does not improve over a simple seed bounding window (\seedBoxAP{}) or shrinkage Mahalanobis distance (\seedMahalanobisAP{}). Similarly, on \toiNStars{} NASA Exoplanet Archive TOI hosts, adding Gaia neighbor flux-dilution to target covariates and Galactic latitude $|b|$ yields negligible vetting improvement ($\Delta\text{AUC} = +\toiDeltaAUC{}$). Graph and catalog-neighbor features should therefore be restricted to provenance linking and relational metadata unless explicit astrophysical membership or centroid evidence is available.
+
+Sky coverage remains partial. Following store reconciliation, PostgreSQL holds \nStarsReal{} real Gaia DR3 rows (explicitly separated from \nStarsSynthetic{} synthetic fixture rows), matching Neo4j's \nStarNodes{} Star nodes with \nStoreStarGap{} gap, while Qdrant's \nPapersQdrant{} embeddings match Neo4j's \nPaperNodes{} Paper nodes with \nStorePaperGap{} gap. This prototype snapshot does not represent a full-sky Gaia catalogue, and an immutable acquisition-time query manifest for the legacy seeded database remains missing (whereas the \nMembClusters{}-cluster Gaia evaluation cones and \toiNStars{}-star TOI sample ship with explicit checksums and code hashes).
+
+External scientific validation of the heuristic discovery score itself remains absent. Internal score perturbation and synthetic threshold checks are not substitutes for validation against independent expert-curated catalogs, such as binary-star samples \citep{ElBadry2021} or hypervelocity-star samples \citep{Brown2015}. The 7.7\% discovery pass rate on the \benchOverallTotal{}-prompt suite confirms that the score should be used only to prioritise candidates for inspection, not to assert validated anomaly classifications.
+
+No controlled user study has yet compared time-to-shortlist or scientific utility for researchers using \textsf{TaarYa} versus TOPCAT or PyVO workflows, nor were hardware requirements and throughput systematically benchmarked. An offline double-blind paired study harness (\texttt{eval/prepare\_study.py}, \texttt{eval/study\_harness.py}) is included in the repository to support this next phase once independent astronomer annotations are collected.
+
+%% ================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+%% ================================================================
+
+\textsf{TaarYa} is a prototype hybrid retrieval and workflow-support layer for astronomy research. Its current implementation provides:
+
+\begin{enumerate}
+    \item An orchestration layer connecting spatial catalog search, semantic paper retrieval, optional graph context, and astronomy-oriented exports across reconciled PostgreSQL/Q3C, Qdrant, and Neo4j datastores (\nStoreStarGap{} star gap, \nStorePaperGap{} paper gap).
+    \item A transparent, configurable ranking heuristic and derived-quantity utilities whose scientific utility has not yet been independently validated.
+    \item Prototype interfaces for REST, VOTable, CSV, JSON, and SAMP handoff to existing astronomy tools.
+    \item Reproducible external-catalog evaluation modules testing Gaia DR3 open-cluster membership dilution (\nMembClusters{} clusters), leak-free astrometric retrieval, and TOI crowding (\toiNStars{} stars), alongside the \benchOverallTotal{}-prompt software regression suite.
+\end{enumerate}
+
+The empirical findings are deliberately scoped: in the three-region ablation, Hybrid (no graph) has higher descriptive mean P@10 and MRR than Spatial-Only across broad intervals; unranked cone-seeded graph traversal dilutes cluster purity to \edgesPrecision{}; graph Personalized PageRank offers no detectable gain over a seed bounding window on bright open-cluster members; and general Gaia catalog neighbour density adds negligible TOI vetting signal beyond Galactic latitude crowding. The evidence supports positioning \textsf{TaarYa} as a transparent, reproducible integration prototype rather than claiming algorithmic superiority or autonomous discovery capability. A stronger user-facing study should pair astronomers' workflows with TOPCAT and PyVO baselines under independent relevance labels.
+
+% Credit authorship
+\printcredits
+
+%% ================================================================
+\section*{Acknowledgements}
+%% ================================================================
+
+The authors thank the Gaia Collaboration for public data releases, the maintainers of arXiv and astronomy software infrastructure, and the developers of Q3C, Qdrant, Neo4j, TOPCAT, Aladin, and related open-source tools. This work has made use of data from the European Space Agency mission Gaia (\url{https://www.cosmos.esa.int/gaia}), processed by the Gaia Data Processing and Analysis Consortium.
+
+\section*{Declaration of competing interest}
+The authors declare no competing interests.
+
+\section*{Data availability}
+The source code, benchmark definitions, and archived benchmark results discussed in this paper are available at \url{https://github.com/HmbleCreator/TaarYa}.
+
+%% ================================================================
+\bibliographystyle{cas-model2-names}
+\bibliography{taarya_refs}
+
+%% ================================================================
+\appendix
+%% ================================================================
+
+\section{Benchmark Query Family Assignments}
+\label{app:benchmark}
+
+Table~\ref{tab:query_accounting} summarises the family assignment for all \benchOverallTotal{} software regression prompts. Spatial failures are mostly coverage-limited when queries target sky regions unpopulated in the prototype snapshot, whereas semantic and hybrid regression checks pass on the reconciled fixture corpus.
+
+\section{Simplified Discovery-Ranking Pseudocode}
+\label{app:scoring}
+
+The main scoring code is shown in Listing~\ref{lst:score}. Due to space constraints, certain aspects of the API surface are not detailed and full deduplication and database export are not covered.
+
+
+
+\begin{lstlisting}[language=Python, caption={Simplified discovery-ranking pseudocode. The weights in the profile are specified as given in Table~\ref{tab:profiles}.}, label={lst:score}]
+def score_candidate(star: dict, profile: dict) -> tuple[float, list[str]]:
+    score = 0.0
+    reasons = []
+
+    # S1: catalog bonus
+    if star["catalog_source"] != "GAIA":
+        score += profile["catalog_bonus"]
+        reasons.append("non-Gaia catalog object")
+
+    # S2: RUWE
+    ruwe = star.get("ruwe")
+    if ruwe is None:
+        score += profile["ruwe_missing"]
+    elif ruwe >= 2.0:
+        score += profile["ruwe_high"]
+        reasons.append("high RUWE")
+    elif ruwe >= 1.4:
+        score += profile["ruwe_elevated"]
+        reasons.append("elevated RUWE")
+    elif ruwe < 0.9:
+        score += profile["ruwe_tight"]
+        reasons.append("tight RUWE")
+
+    # S3: colour extremes
+    bp_rp = star.get("bp_rp")
+    if bp_rp is not None and (bp_rp <= -0.1 or bp_rp >= 2.8):
+        score += profile["color_extreme"]
+        reasons.append("extreme colour")
+
+    # S4: proper motion
+    pm = sqrt(star["pmra"]**2 + star["pmdec"]**2)
+    if pm >= 80.0:
+        score += profile["motion_high"]
+        reasons.append("fast proper motion")
+    elif pm >= 40.0:
+        score += profile["motion_mid"]
+        reasons.append("notable proper motion")
+
+    # S5: brightness-distance anomaly
+    g, dist = star["phot_g_mean_mag"], star["distance_pc"]
+    if (g <= 10 and dist >= 500) or (g >= 16 and dist <= 50):
+        score += profile["brightness_anomaly"]
+        reasons.append("brightness-distance inconsistency")
+
+    # S6: local density
+    k = star.get("neighbour_count", 0)
+    density = min(profile["density_scale"] * max(k - 1, 0),
+                  profile["density_cap"])
+    score += density
+
+    # S7: cross-match
+    n = star.get("catalog_overlaps", 0)
+    xmatch = min(profile["cross_match_base"] + n * profile["cross_match_per_catalog"],
+                 profile["cross_match_cap"])
+    score += xmatch
+
+    return round(min(score, 100.0), 1), reasons
+\end{lstlisting}
+
+\end{document}

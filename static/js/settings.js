@@ -14,9 +14,8 @@
   }
 
   function healthDot(ok) {
-    var color = ok ? 'var(--success)' : 'var(--error)';
-    var shadow = ok ? ';box-shadow:0 0 4px var(--success)' : '';
-    return '<span class="s-health-dot" style="background:' + color + shadow + '"></span>';
+    var color = ok ? 'var(--ty-positive)' : 'var(--ty-negative)';
+    return '<span class="s-health-dot" style="background:' + color + '"></span>';
   }
 
   function healthFmt(n) {

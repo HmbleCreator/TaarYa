@@ -1,7 +1,7 @@
 import numpy as np, pandas as pd
 from taarya_workflows.core import bootstrap_ci, paired_diff, MIN_UNITS
 from taarya_workflows.real import cluster_retrieval as CR, cluster_cones as C
-from taarya_workflows.tests.test_cluster_retrieval import world
+from tests.test_cluster_retrieval import world
 
 def test_bootstrap_refuses_intervals_for_few_units():
     r = bootstrap_ci([0.83, 0.88, 0.90], min_n=MIN_UNITS); assert r["ci95"] == [None, None] and "descriptive" in r["note"]

@@ -1,0 +1,203 @@
+/* ==========================================================================
+   TaarYa Page Styles: Sky Explorer (Aladin + Cone / Star / Paper Search)
+   ========================================================================== */
+
+@layer page {
+  .sky-hero {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    border-radius: var(--ty-p-radius-md);
+    overflow: hidden;
+    border: 1px solid var(--ty-border);
+    margin-bottom: var(--ty-p-space-5);
+    background: var(--ty-bg-viewport);
+  }
+
+  #aladin-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .aladin-logo-container,
+  .aladin-widgets-toolbar,
+  .aladin-location,
+  .aladin-fov,
+  .aladin-projection-control,
+  .aladin-fullScreen-control,
+  .aladin-status-bar {
+    display: none !important;
+  }
+
+  .sky-top-row {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ty-p-space-2);
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+
+  .sky-top-row > * {
+    pointer-events: auto;
+  }
+
+  .sky-coord-readout {
+    padding: 5px 10px;
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border-strong);
+    color: var(--ty-text-1);
+    font-family: var(--ty-p-font-data);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+
+  .sky-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sky-chip {
+    padding: 5px 10px;
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border);
+    color: var(--ty-text-2);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .sky-chip:hover {
+    background: var(--ty-bg-hover);
+    color: var(--ty-text-1);
+    border-color: var(--ty-accent);
+  }
+
+  .sky-overlay-tr {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sky-survey-select {
+    height: 32px;
+    min-width: 128px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border-strong);
+    color: var(--ty-text-1);
+  }
+
+  .sky-icon-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border-strong);
+    border-radius: var(--ty-p-radius-sm);
+    color: var(--ty-text-1);
+  }
+
+  .sky-icon-btn:hover {
+    background: var(--ty-bg-hover);
+    border-color: var(--ty-accent);
+  }
+
+  .sky-icon-btn .material-icons {
+    font-size: 18px;
+  }
+
+  .sky-search-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    margin: 0 auto;
+    max-width: 680px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ty-p-space-2);
+    padding: 10px 12px;
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-border-strong);
+    border-radius: var(--ty-p-radius-md);
+  }
+
+  .sky-search-bar .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 92px;
+  }
+
+  .sky-search-bar label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ty-text-2);
+  }
+
+  .sky-search-bar input {
+    width: 100%;
+    height: 34px;
+    font-family: var(--ty-p-font-data);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sky-loading {
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: var(--ty-p-radius-sm);
+    background: var(--ty-bg-base);
+    border: 1px solid var(--ty-accent-border);
+    font-size: 12px;
+    color: var(--ty-accent);
+  }
+
+  .sky-loading.active {
+    display: inline-flex;
+  }
+
+  .explore-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ty-p-space-4);
+  }
+
+  .results-region {
+    margin-top: var(--ty-p-space-4);
+  }
+
+  @media (max-width: 720px) {
+    .sky-hero {
+      height: 360px;
+    }
+
+    .sky-chips {
+      display: none;
+    }
+  }
+}

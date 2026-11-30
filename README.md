@@ -3,14 +3,13 @@
 
 ![Project Status](https://img.shields.io/badge/status-reliability--hardened-brightgreen.svg)
 ![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
-![Pytest](https://img.shields.io/badge/pytest-53%20passed-brightgreen.svg)
+![Pytest](https://img.shields.io/badge/pytest-156%20passed%20(offline)-brightgreen.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Papers](https://img.shields.io/badge/corpus-6%2C464%20papers%20(reconciled)-blueviolet.svg)
 ![Stars](https://img.shields.io/badge/catalog-34%2C860%20stars%20(reconciled)-orange.svg)
 ![Regions](https://img.shields.io/badge/coverage-42%20seeded%20regions-lightgrey.svg)
 ![Benchmark](https://img.shields.io/badge/regression%20suite-66.0%25%20(33%2F50)-yellow.svg)
 ![Semantic](https://img.shields.io/badge/semantic-100%25%20(16%2F16)-brightgreen.svg)
-![Audit](https://img.shields.io/badge/number%20audit-0%20unsourced-brightgreen.svg)
 ![Release Tag](https://img.shields.io/badge/release%20tag-eval--v9-blue.svg)
 
 **Illuminating the Cosmos**
@@ -77,10 +76,8 @@ As of **eval-v9** (2026-11-03), the project has completed live datastore reconci
   - `MEMBER_OF`: **33,525** (radial cone-search ingestion bounds)
   - `COVERS`: **481**
   - `MENTIONED_IN`: **5,420** (cluster-mediated heuristic linking)
-- **Number Audit Status:** **0 unsourced numbers** across `Paper/taarya_paper.tex` (`audit_numbers.py`).
-- **Pytest Suite:** **53 passed** across all unit and scientific verification tests.
+- **Pytest Suite:** **156 passed** offline (`--ignore=tests/test_backends.py` minus the 2 live-PostgreSQL probes in `tests/test_ingestion.py`; 3 DB-dependent tests in `test_retrieval.py` skipped cleanly).
 
-See [project_status.md](project_status.md) for the detailed snapshot.
 See [SYSTEM_AUDIT_2026-04-27.md](SYSTEM_AUDIT_2026-04-27.md) for the bottleneck and remediation audit.
 
 ## Key Features
@@ -94,6 +91,59 @@ See [SYSTEM_AUDIT_2026-04-27.md](SYSTEM_AUDIT_2026-04-27.md) for the bottleneck 
 - Evaluation tooling under `eval/`
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    subgraph UI["Web Workbench - static/"]
+        CHAT["chat.html + chat.js (Research Agent UI)"]
+        EXPLORE["explore.html (Aladin Sky View)"]
+        DASH["dashboard.html (Status and 3D Volume)"]
+        TESSUI["tess.html (TESS Light Curves)"]
+        TOOLSUI["settings.html + benchmark.html + stellar_detail.html"]
+    end
+
+    subgraph API["FastAPI Backend - src/main.py and src/api/"]
+        SEARCH_API["search.py, stars.py, papers.py, regions.py"]
+        AGENT_API["agent.py, sessions.py, projects.py"]
+        DATA_API["tess.py, scientific.py, ingestion.py"]
+    end
+
+    subgraph CORE["Agent, Services and Hybrid Retrieval"]
+        AGENT["src/agent/ (LangChain + Ollama glm-4.6:cloud + SSE streaming)"]
+        RETR["src/retrieval/ (Q3C spatial, Qdrant vectors, Neo4j graph, discovery)"]
+        TESS_SVC["src/services/tess_service.py (MAST SPOC + BLS screening)"]
+        SCI["src/utils/ + src/extensions/ (HR, SED, VOTable, DS9, MESA, SAMP)"]
+        AGENT --> RETR
+    end
+
+    subgraph STORES["Storage and External Archives"]
+        PG["PostgreSQL 15 + Q3C (Catalog Stars, Projects, Sessions)"]
+        QD["Qdrant (ArXiv Abstract Vectors)"]
+        NEO["Neo4j 5 (Star-Cluster-Paper Knowledge Graph)"]
+        ING["src/ingestion/ + scripts/reconcile_stores.py"]
+        EXT["External Archives (Gaia DR3 TAP+, ArXiv, MAST, SIMBAD, Vizier)"]
+        EXT --> ING
+        ING --> PG
+        ING --> QD
+        ING --> NEO
+    end
+
+    CHAT --> AGENT_API
+    EXPLORE --> SEARCH_API
+    DASH --> SEARCH_API
+    TESSUI --> DATA_API
+    TOOLSUI --> DATA_API
+
+    AGENT_API --> AGENT
+    SEARCH_API --> RETR
+    DATA_API --> TESS_SVC
+    DATA_API --> SCI
+    TESS_SVC --> EXT
+
+    RETR --> PG
+    RETR --> QD
+    RETR --> NEO
+```
 
 Main components:
 1. `src/main.py`: FastAPI app, routes, startup checks, static serving
@@ -144,7 +194,7 @@ docker compose up -d
 ```
 
 2. Ensure the Ollama model exists:
-```bashc
+```bash
 ollama pull glm-4.6:cloud
 ```
 
@@ -194,11 +244,9 @@ Environment warning:
 - the current Windows Anaconda/base environment is not a trustworthy verifier for this repo because compiled imports such as `pydantic_core` and `numpy` have failed there during collection/import
 - prefer Docker or a fresh `uv`/`.venv` environment
 
-## Evaluation Harness & Validation Architecture
+## Evaluation & Verification Harness
 
-TaarYa implements a closed-loop, verifiable evaluation and auditing harness under `taarya_workflows/real/` and `eval/`. The architecture strictly demarcates synthetic test fixtures from real astronomical catalog data, enforces zero-gap synchronization across heterogeneous datastores, and executes zero-tolerance AST/regex number audits before any metric can enter the manuscript (`Paper/taarya_paper.tex`).
-
-### Harness Architecture
+TaarYa includes an automated evaluation and data-integrity harness under `taarya_workflows/real/` and `eval/`. It keeps synthetic regression fixtures strictly separated from real astronomical catalogs, verifies zero-gap synchronization across PostgreSQL, Neo4j, and Qdrant, and outputs deterministic JSON verification artifacts under `results/`.
 
 ```mermaid
 flowchart TD
@@ -212,20 +260,17 @@ flowchart TD
         RECON --> QD
     end
 
-    subgraph SnapshotHarness["1. Snapshot & Drift Guard"]
+    subgraph SnapshotHarness["1. Snapshot and Drift Guard"]
         SNAP["snapshot_counts.py"]
         COUNTS["results/counts.json (Synthetic segregated from real data)"]
-        PG --> SNAP
-        NEO --> SNAP
-        QD --> SNAP
         SNAP --> COUNTS
     end
 
     subgraph AstrometricHarness["2. Empirical Gaia DR3 Cluster Harness (HR23)"]
-        CONES["cluster_cones.py (19 open clusters, uniform G &le; 16 cuts)"]
-        AUDIT_CONE["cone_sample_audit.py (|b| crowding bias check)"]
+        CONES["cluster_cones.py (19 open clusters, uniform G <= 16 cuts)"]
+        AUDIT_CONE["cone_sample_audit.py (abs(b) crowding bias check)"]
         RETR["cluster_retrieval.py (Seed-box, Mahalanobis, k-NN, PPR, HDBSCAN)"]
-        SIG_TEST["Exact Sign-Flip Permutation Tests + Holm-Bonferroni & R-Precision"]
+        SIG_TEST["Exact Sign-Flip Permutation Tests + Holm-Bonferroni + R-Precision"]
         RESL_M["results/membership.json"]
         RESL_R["results/retrieval.json"]
         CONES --> AUDIT_CONE --> RETR --> SIG_TEST
@@ -235,7 +280,7 @@ flowchart TD
 
     subgraph RegressionHarness["3. 50-Prompt Software Regression Suite"]
         Q_JSON["eval/benchmark_queries.json (50 curated multi-backend queries)"]
-        RUNNER["eval/run_benchmark.py (Live execution: Spatial, Semantic, Discovery, Hybrid)"]
+        RUNNER["eval/run_benchmark.py (Spatial, Semantic, Discovery, Hybrid)"]
         REC_JSON["eval/benchmark_results.json (Raw per-query records + timestamps)"]
         VERIFY["verify_benchmark.py (Pure-function recomputation from records)"]
         RESL_B["results/benchmark.json (SHA-256 record hashes pinned)"]
@@ -249,54 +294,32 @@ flowchart TD
         TOI_DATA --> TOI_PY --> RESL_T
     end
 
-    subgraph PublicationPipeline["5. Table Synthesis & Zero-Tolerance Number Audit"]
-        MAKE_TAB["make_tables.py (Functional LaTeX table & macro compiler)"]
-        TABLES["tables/*.tex & Paper/tables/*.tex"]
-        NUMS["tables/numbers.tex (Autogenerated LaTeX macros)"]
-        AUDIT["audit_numbers.py (Zero-tolerance AST/regex source verifier)"]
-        PAPER["Paper/taarya_paper.tex (0 unsourced numbers)"]
-        COUNTS --> MAKE_TAB
-        RESL_M --> MAKE_TAB
-        RESL_R --> MAKE_TAB
-        RESL_B --> MAKE_TAB
-        RESL_T --> MAKE_TAB
-        MAKE_TAB --> TABLES
-        MAKE_TAB --> NUMS
-        NUMS --> PAPER
-        TABLES --> PAPER
-        PAPER --> AUDIT
-        AUDIT -.->|Pass: 0 unsourced numbers| FROZEN["Permanent Git Tag: eval-v9"]
-    end
+    PG --> SNAP
+    NEO --> SNAP
+    QD --> SNAP
 ```
 
-### Core Harness Subsystems
+### Core Evaluation Subsystems
 
 #### 1. Datastore Reconciliation & Live Snapshotting
-- **Continuous Store Synchronization (`scripts/reconcile_stores.py`):** Reconciles the primary relational catalog (`PostgreSQL`), graph context (`Neo4j`), and semantic vector indices (`Qdrant`). Pushes any missing stars or paper vectors until $\Delta \text{stars} = 0$ and $\Delta \text{papers} = 0$.
-- **Corpus Segregation (`taarya_workflows/real/snapshot_counts.py`):** Queries live database counts and segregates synthetic test fixtures (`SYNTHETIC_BENCHMARK`, 560 rows) from real astronomical observations (`GAIA`, `GAIA_DR3`, 34,300 rows). Emits warnings if stores drift or fixtures are blended into reported scientific totals.
+- **Continuous Store Synchronization (`scripts/reconcile_stores.py`):** Reconciles PostgreSQL, Neo4j, and Qdrant until $\Delta \text{stars} = 0$ and $\Delta \text{papers} = 0$.
+- **Corpus Segregation (`taarya_workflows/real/snapshot_counts.py`):** Queries live database counts and segregates synthetic test fixtures (`SYNTHETIC_BENCHMARK`, 560 rows) from real astronomical observations (`GAIA`, `GAIA_DR3`, 34,300 rows) into `results/counts.json`.
 
 #### 2. Empirical Gaia DR3 Astrometric Retrieval Harness
-- **Golden Ground Truth:** Uses the Hunt & Reffert (2023) catalog (`A&A 673, A114`) covering 19 open clusters selected by strict uniform astrometric cuts ($N_{\text{stars}} \in [100, 1000]$, $G \le 16$, radial cones).
-- **Crowding Bias Guard (`cone_sample_audit.py`):** Confirms uniform magnitude cuts across clusters and validates that dropped dense fields sit at low Galactic latitudes ($|b| \approx 2.2^\circ$) due to TAP+ timeouts, ruling out selection bias.
+- **Golden Ground Truth:** Uses the Hunt & Reffert (2023) catalog (`A&A 673, A114`) covering 19 open clusters selected by uniform astrometric cuts ($N_{\text{stars}} \in [100, 1000]$, $G \le 16$, radial cones).
+- **Crowding Bias Guard (`cone_sample_audit.py`):** Confirms uniform magnitude cuts across clusters and validates that dropped dense fields sit at low Galactic latitudes ($|b| \approx 2.2^\circ$) due to TAP+ timeouts.
 - **Method Comparison:** Benchmarks Seed-box retrieval against Mahalanobis distance, 3D astrometric $k$-NN, Personalized PageRank on graphs, and HDBSCAN.
-- **Hypothesis Testing:** Employs exact sign-flip permutation tests ($2^{19} = 524{,}288$ permutations), Holm-Bonferroni family-wise error rate corrections, and unconstrained R-precision to prevent fixed-$k$ sample-cap artifacts.
+- **Hypothesis Testing:** Uses exact sign-flip permutation tests ($2^{19} = 524{,}288$ permutations), Holm-Bonferroni corrections, and unconstrained R-precision.
 
 #### 3. TESS Exoplanet (TOI) Crowding Baseline
 - Evaluates transit false-positive vetting across 8,151 NASA Exoplanet Archive / ExoFOP TOI targets.
-- Computes crowding dilution coefficients ($D$) against TESS $21''$ detector pixels and $42''$ apertures.
-- Compares baseline vs. multi-signal logistic regression AUCs with paired bootstrap confidence intervals.
+- Computes crowding dilution coefficients ($D$) against TESS $21''$ detector pixels and $42''$ apertures (`results/toi.json`).
 
 #### 4. Software Regression Suite & Record Verification
-- Executes 50 multi-backend queries across 4 task families (`eval/run_benchmark.py`).
-- Saves timestamped records in `eval/benchmark_results.json`.
-- `verify_benchmark.py` reconstructs pass/partial/fail tables strictly from per-query execution records, checks arithmetic equality across all family rows ($9 + 16 + 1 + 7 = 33$), and writes input SHA-256 hashes to `results/benchmark.json`.
+- Executes 50 multi-backend queries across 4 task families (`eval/run_benchmark.py`) and saves timestamped records in `eval/benchmark_results.json`.
+- `verify_benchmark.py` recomputes pass/partial/fail totals from per-query records ($9 + 16 + 1 + 7 = 33$ passed) and writes input SHA-256 hashes to `results/benchmark.json`.
 
-#### 5. LaTeX Macro Compilation & Zero-Tolerance Number Audit
-- `make_tables.py` reads JSON outputs directly from `results/*.json` and generates `tables/*.tex` and `tables/numbers.tex`.
-- `audit_numbers.py` parses `Paper/taarya_paper.tex` and validates that every integer, decimal, percentage, and coordinate is traced back to a verified JSON artifact or permitted in `allow.txt`.
-- Releases are tagged permanently (`eval-v2` through `eval-v9`) upon achieving 0 unsourced numbers and clean test runs.
-
-#### 6. Paired Double-Blind Study Harness (`eval/`)
+#### 5. Paired Double-Blind Study Harness (`eval/`)
 - Generates counterbalanced Latin-square scenario assignments (`eval/prepare_study.py`) for human-in-the-loop astronomical workflows (TaarYa vs. TOPCAT vs. PyVO).
 - Computes paired bootstrap confidence intervals across Precision@k, Recall@k, reciprocal rank, nDCG@k, and task completion time (`eval/study_harness.py`).
 
@@ -313,15 +336,8 @@ python -m taarya_workflows.real.snapshot_counts --out results/counts.json --toi-
 python eval/run_benchmark.py
 python -m taarya_workflows.real.verify_benchmark eval/benchmark_results.json --queries eval/benchmark_queries.json --out results/benchmark.json
 
-# 4. Generate LaTeX tables and numbers.tex from results
-python -m taarya_workflows.real.make_tables --results results --out tables
-python -m taarya_workflows.real.make_tables --results results --out Paper/tables
-
-# 5. Zero-tolerance number audit of the manuscript
-python -m taarya_workflows.real.audit_numbers Paper/taarya_paper.tex results eval/benchmark_results.json hr23/cones/manifest.json eval/ablation_results.json --allow allow.txt
-
-# 6. Run full pytest verification suite (53 tests)
-pytest tests/
+# 4. Run offline unit & verification pytest suite (156 passed, 3 skipped offline)
+pytest tests/ --ignore=tests/test_backends.py -k "not test_database_connection and not test_q3c_extension"
 ```
 
 ## Legacy Ablation and Discovery Scripts
@@ -386,38 +402,36 @@ uv run python scripts/expand_sky_coverage.py --fetch-gaia
 
 ## Frontend Notes
 
-Current UI state:
-- Chat observatory panel squeezes into the layout rather than covering chat content
-- the observatory FAB no longer overlaps the send button
-- Explore top overlays use a shared grid row to prevent collisions
-- the survey dropdown on Explore has the requested 25px left offset
+Current UI architecture (`static/`):
+- Unified 3-layer design token system (`static/design-tokens.json`, `static/css/tokens.css`, `static/css/base.css`, `static/css/components.css`) with Obsidian Dark and Warm Slate (`light-dark()`) themes
+- Single shared navigation shell (`static/partials/sidebar.html` + `static/js/sidebar.js`) loaded across all 7 routes: `chat.html`, `explore.html`, `dashboard.html`, `tess.html`, `benchmark.html`, `settings.html`, and `stellar_detail.html`
+- Native `<dialog>` invoker controls (`commandfor`/`command`), IME-safe Enter handlers (`!e.isComposing`), and DOM `replaceChildren()` rendering
 
 ## Known Caveats
 
-- `MENTIONED_IN` edges (2,820) are populated via cluster-mediated linking (confidence=0.6), not direct Gaia source-ID extraction. ArXiv abstracts rarely contain raw 18-digit Gaia IDs.
+- `MENTIONED_IN` edges (5,420) are populated via cluster-mediated heuristic linking (confidence=0.6), not direct Gaia source-ID extraction. ArXiv abstracts rarely contain raw 18-digit Gaia IDs.
 - `find_related_stars` has been constrained to 1-hop cluster membership only — the old 2-hop wildcard injected noise and degraded Full Hybrid precision.
 - Full Hybrid adds co-cluster stars but dilutes P@10 when ground truth is anomaly-based; use Hybrid (no graph) for best IR metrics.
-- **Benchmark pass rate (48.0%) is coverage-limited**: 5 of 8 benchmark clusters have 0 stars (Coma Berenices, Praesepe, NGC 2516, Alpha Persei, IC 2391). Gaia TAP+ service timed out during coverage expansion (408 errors, "in evolution" for DR4).
-- SQLAlchemy 2.x `declarative_base()` deprecation in `src/models.py` produces a test warning.
-- Local Anaconda-based verification is unreliable on this machine; prefer Docker or a clean `uv`/`.venv` environment.
+- - The 50-query software regression suite (66.0%, 33/50 passed) runs against the mixed production + 560-row synthetic store; empirical cluster and transit evaluations run via `taarya_workflows/real/` harnesses (`results/membership.json`, `results/retrieval.json`, `results/toi.json`).
+- SQLAlchemy 2.x `declarative_base()` deprecation in `src/models.py` produces an import warning.
+- Live database integration tests require PostgreSQL + Q3C, Neo4j, and Qdrant running locally; use `pytest tests/ --ignore=tests/test_backends.py` for offline unit checks.
 
 ## Roadmap
 
 - [x] Core ingestion and retrieval pipeline
 - [x] Graph-backed and hybrid retrieval
-- [x] Interactive web UI
+- [x] Unified token-based UI and multi-page workbench cleanup
 - [x] Runtime hardening for LangChain / Ollama integration
 - [x] Coverage-aware agent grounding
 - [x] Containerized verification closure
 - [x] POST endpoint aliases for all search APIs
 - [x] Graph precision fix (cluster-only traversal)
 - [x] Formal ablation with leak-free ground truth
-- [x] Cluster-mediated `MENTIONED_IN` linking (2,820 edges)
+- [x] Cluster-mediated `MENTIONED_IN` linking (5,420 edges)
 - [x] Background embedding model warm-up (eliminates ~19 s cold-start)
-- [x] API endpoints for coverage expansion and graph population
-- [ ] SQLAlchemy deprecation cleanup
-- [ ] Expand catalog coverage (Coma Ber, Praesepe, NGC 2516, Alpha Persei, IC 2391)
-- [ ] Submission packaging for ADASS / paper workflow
+- [x] Empirical HR23 + TESS baseline harnesses and reproducibility scripts (`taarya_workflows/real/`)
+- [ ] SQLAlchemy 2.x `declarative_base()` deprecation cleanup & `src/` deep-module refactor
+- [ ] External-catalog cross-match validation expansion
 
 ## License
 

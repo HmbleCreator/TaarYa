@@ -1,941 +1,249 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaarYa | Research Workspace</title>
-  <meta name="description" content="Explore indexed astronomy data and research candidates in TaarYa.">
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <style>
-    :root {
-      --dashboard-panel-bg: var(--panel-bg);
-      --dashboard-panel-bg-strong: var(--panel-bg-strong);
-      --dashboard-panel-border: var(--panel-border);
-      --dashboard-panel-border-strong: var(--panel-border-strong);
-      --dashboard-panel-text: var(--panel-text);
-      --dashboard-panel-text-secondary: var(--panel-text-secondary);
-      --dashboard-panel-text-muted: var(--panel-text-muted);
-      --dashboard-shadow: 0 18px 38px rgba(0, 0, 0, 0.16);
-    }
-
-    html[data-theme="light"] {
-      --dashboard-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
-    }
-
-    /* â”€â”€ Dashboard-specific styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .dash-stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .dash-stat {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color .2s, transform .2s;
-      box-shadow: var(--dashboard-shadow);
-    }
-    .dash-stat:hover { border-color: var(--dashboard-panel-border-strong); transform: translateY(-1px); }
-    .dash-stat-icon { font-size: 18px; color: var(--dashboard-panel-text-muted); margin-bottom: 4px; }
-    .dash-stat-value {
-      font-size: 22px;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--dashboard-panel-text);
-      letter-spacing: 0;
-    }
-    .dash-stat-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-muted);
-    }
-
-    /* â”€â”€ Two-column layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .dash-grid {
-      display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .dash-grid { grid-template-columns: 1fr; }
-    }
-
-    /* â”€â”€ Sky map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .sky-map-wrap {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      box-shadow: var(--dashboard-shadow);
-    }
-    .sky-map-title {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--dashboard-panel-text-muted);
-      margin-bottom: 14px;
-    }
-    .sky-map-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .sky-filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    .sky-filter {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 132px;
-    }
-    .sky-filter label {
-      font-size: 9px;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--dashboard-panel-text-muted);
-    }
-    .sky-filter input {
-      background: var(--dashboard-panel-bg-strong);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 8px;
-      color: var(--dashboard-panel-text);
-      padding: 8px 10px;
-      font-size: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      outline: none;
-      width: 100%;
-    }
-    .sky-filter input:focus {
-      border-color: var(--dashboard-panel-border-strong);
-      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.12);
-    }
-    .sky-map-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .sky-zoom-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 8px 0 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--dashboard-panel-border);
-      background: var(--dashboard-panel-bg);
-    }
-    .sky-zoom-group label {
-      font-size: 9px;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--dashboard-panel-text-muted);
-    }
-    .sky-zoom-group input[type="range"] {
-      flex: 1 1 180px;
-      min-width: 180px;
-      accent-color: #e5e7eb;
-    }
-    .sky-zoom-value {
-      font-size: 10px;
-      color: var(--dashboard-panel-text-secondary);
-      font-family: 'JetBrains Mono', monospace;
-      min-width: 54px;
-      text-align: right;
-    }
-    .sky-map-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .catalog-color-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .object-class-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .legend-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--dashboard-panel-border);
-      background: var(--dashboard-panel-bg-strong);
-      color: var(--dashboard-panel-text-muted);
-      font-size: 10px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-      box-shadow: 0 0 8px currentColor;
-    }
-    .legend-swatch.hot { background: #7dd3fc; color: #7dd3fc; }
-    .legend-swatch.mid { background: #dfb86e; color: #dfb86e; }
-    .legend-swatch.cool { background: #f8fafc; color: #f8fafc; }
-    .legend-swatch.quality { background: #94a5ab; color: #94a5ab; }
-    .catalog-color-chip,
-    .catalog-tone {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--chip-color, var(--dashboard-panel-border));
-      background: var(--dashboard-panel-bg-strong);
-      color: var(--dashboard-panel-text);
-      font-size: 10px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      box-shadow: 0 0 10px var(--chip-glow, transparent);
-      white-space: nowrap;
-    }
-    .catalog-color-chip {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    .catalog-color-chip .catalog-color-swatch,
-    .catalog-tone .catalog-pill-swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: var(--chip-color, var(--dashboard-panel-text));
-      box-shadow: 0 0 10px var(--chip-glow, transparent);
-    }
-    .catalog-color-count {
-      color: var(--dashboard-panel-text-muted);
-      font-size: 9px;
-    }
-    .catalog-legend-note {
-      color: var(--dashboard-panel-text-muted);
-      border-style: dashed;
-      box-shadow: none;
-    }
-    .sky-globe-shell {
-      position: relative;
-      min-height: 360px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--dashboard-panel-border);
-      background: #000;
-    }
-    #sky-globe-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: grab;
-      background: #000;
-    }
-    #sky-globe-canvas:active {
-      cursor: grabbing;
-    }
-    .sky-globe-hud {
-      position: absolute;
-      inset: auto 14px 14px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      pointer-events: none;
-    }
-    .sky-globe-hint,
-    .sky-globe-readout {
-      backdrop-filter: blur(10px);
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      color: var(--dashboard-panel-text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 10px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      font-weight: 600;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
-    }
-    .sky-globe-readout {
-      text-transform: none;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--dashboard-panel-text-secondary);
-      max-width: min(100%, 340px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* â”€â”€ Region list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .region-list {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      box-shadow: var(--dashboard-shadow);
-    }
-    .region-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--dashboard-panel-border);
-    }
-    .region-row:last-child { border-bottom: none; }
-    .region-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--dashboard-panel-text);
-    }
-    .region-coords {
-      font-size: 10px;
-      color: var(--dashboard-panel-text-muted);
-      font-family: 'JetBrains Mono', monospace;
-      margin-top: 2px;
-    }
-    .region-count {
-      font-size: 13px;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      color: #6ee7b7;
-    }
-    .region-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 10px;
-      flex-shrink: 0;
-    }
-
-    /* â”€â”€ Backend badges â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .backend-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .be-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-    .be-badge-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-    }
-    .be-online  { background: var(--accent-soft); border: 1px solid var(--border); color: var(--success); }
-    .be-offline { background: rgba(229,142,135,.1); border: 1px solid var(--border); color: var(--error); }
-    .be-dot-on  { background: var(--success); }
-    .be-dot-off { background: var(--error); }
-
-    /* â”€â”€ Quick search card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .qs-card {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-top: 16px;
-      box-shadow: var(--dashboard-shadow);
-    }
-    .qs-card h3 {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--dashboard-panel-text-muted);
-      margin-bottom: 14px;
-    }
-    .qs-input-row {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    .qs-input-row .input-group { flex: 1; }
-
-    /* â”€â”€ Neo4j graph mini-breakdown â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    .graph-breakdown {
-      display: grid;
-      grid-template-columns: repeat(3,1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .graph-mini {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      text-align: center;
-      box-shadow: var(--dashboard-shadow);
-    }
-    .graph-mini-val {
-      font-size: 16px;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--dashboard-panel-text);
-    }
-    .graph-mini-lbl {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--dashboard-panel-text-muted);
-      margin-top: 3px;
-    }
-
-    .side-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .discovery-panel {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      box-shadow: var(--dashboard-shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .discovery-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .discovery-controls {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .discovery-control {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 168px;
-    }
-
-    .discovery-control label,
-    .catalog-import-field label {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--dashboard-panel-text-muted);
-    }
-
-    .discovery-control select,
-    .catalog-import-field input,
-    .catalog-import-field select {
-      background: var(--dashboard-panel-bg-strong);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 8px;
-      color: var(--dashboard-panel-text);
-      padding: 8px 10px;
-      font-size: 12px;
-      outline: none;
-      width: 100%;
-    }
-
-    .discovery-control select:focus,
-    .catalog-import-field input:focus,
-    .catalog-import-field select:focus {
-      border-color: var(--dashboard-panel-border-strong);
-      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.12);
-    }
-
-    .discovery-summary {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .discovery-summary-card {
-      border: 1px solid var(--dashboard-panel-border);
-      background: var(--dashboard-panel-bg-strong);
-      border-radius: 10px;
-      padding: 10px 12px;
-      min-height: 70px;
-    }
-
-    .discovery-summary-value {
-      font-size: 18px;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--dashboard-panel-text);
-    }
-
-    .discovery-summary-label {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--dashboard-panel-text-muted);
-      margin-top: 4px;
-    }
-
-    .discovery-catalog-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .catalog-pill,
-    .reason-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--dashboard-panel-border);
-      background: var(--dashboard-panel-bg-strong);
-      color: var(--dashboard-panel-text);
-      font-size: 9px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-
-    .reason-pill {
-      cursor: help;
-    }
-
-    .reason-pill:hover,
-    .catalog-pill:hover {
-      border-color: var(--dashboard-panel-border-strong);
-    }
-
-    .catalog-pill.catalog-tone,
-    .reason-pill.catalog-tone {
-      border-color: var(--chip-color, var(--dashboard-panel-border));
-      background: var(--dashboard-panel-bg-strong);
-      color: var(--dashboard-panel-text);
-      box-shadow: 0 0 10px var(--chip-glow, transparent);
-    }
-
-    .catalog-pill.catalog-tone:hover,
-    .reason-pill.catalog-tone:hover {
-      border-color: var(--chip-color, var(--dashboard-panel-border));
-    }
-
-    .discovery-score-block {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-      min-width: 92px;
-    }
-
-    .discovery-score-label {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--dashboard-panel-text-muted);
-    }
-
-    .discovery-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 360px;
-      overflow: auto;
-      padding-right: 4px;
-    }
-
-    .discovery-card {
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 12px;
-      background: var(--dashboard-panel-bg-strong);
-      padding: 12px 14px;
-    }
-
-    .discovery-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .discovery-score {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--dashboard-panel-text);
-      text-align: right;
-    }
-
-    .discovery-source {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--dashboard-panel-text);
-      font-family: 'JetBrains Mono', monospace;
-      letter-spacing: 0.4px;
-    }
-
-    .discovery-meta {
-      font-size: 11px;
-      color: var(--dashboard-panel-text-muted);
-      margin-top: 3px;
-      line-height: 1.5;
-    }
-
-    .discovery-reasons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .catalog-import-panel {
-      background: var(--dashboard-panel-bg);
-      border: 1px solid var(--dashboard-panel-border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      box-shadow: var(--dashboard-shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .catalog-import-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 10px;
-    }
-
-    .catalog-import-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .catalog-import-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .catalog-import-status {
-      min-height: 18px;
-      font-size: 11px;
-      color: var(--dashboard-panel-text-muted);
-      line-height: 1.4;
-    }
-
-    .catalog-file-input {
-      display: none;
-    }
-  </style>
-  <link rel="stylesheet" href="/static/workstation.css">
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+  </script>
+  <meta name="description" content="Explore indexed astronomy data, 3D sky volume, and discovery candidates in TaarYa.">
+  <title>TaarYa | Workspace Status</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Icons&display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages/dashboard.css">
 </head>
 <body>
-<div class="app-layout">
-  <div id="sidebar-mount"></div>
-
-  <main class="main-content dashboard-content">
-    <header class="dashboard-header">
-      <div>
-        <h1>Explore the indexed sky</h1>
-        <p>Gaia sources, astronomy papers, and their connections.</p>
-      </div>
-      <button id="theme-toggle" class="dashboard-theme-toggle" type="button"
-        title="Switch color theme" aria-label="Switch color theme"></button>
-    </header>
-
-    <section class="dashboard-toolbar" aria-label="Search and system status">
-      <div class="qs-card">
-        <label class="search-label" for="quick-q">Find a source or paper</label>
-        <div class="qs-input-row">
-          <input type="text" id="quick-q" placeholder="Gaia source ID, object name, paper, or coordinates">
-          <button id="qs-btn" class="btn btn-primary" type="button" aria-label="Search archive">
-            <span class="material-icons" aria-hidden="true">search</span><span>Search</span>
-          </button>
-        </div>
-        <div id="quick-results" class="mt-4"></div>
-      </div>
-      <div class="system-status">
-        <div class="status-heading"><span class="status-indicator" aria-hidden="true"></span><span>Connected services</span></div>
-        <div class="backend-row" id="backend-badges">
-          <span class="be-badge be-offline"><span class="be-badge-dot be-dot-off"></span>Loadingâ€¦</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="dash-stats-row" id="stats-row" aria-label="Indexed data summary">
-      <div class="dash-stat">
-        <div class="dash-stat-value" id="stat-stars">â€”</div>
-        <div class="dash-stat-label">Stars</div>
-      </div>
-      <div class="dash-stat">
-        <div class="dash-stat-value" id="stat-papers">â€”</div>
-        <div class="dash-stat-label">Papers</div>
-      </div>
-      <div class="dash-stat">
-        <div class="dash-stat-value" id="stat-nodes">â€”</div>
-        <div class="dash-stat-label">Graph nodes</div>
-      </div>
-      <div class="dash-stat">
-        <div class="dash-stat-value" id="stat-rels">â€”</div>
-        <div class="dash-stat-label">Relations</div>
-      </div>
-      <div class="dash-stat">
-        <div class="dash-stat-value" id="stat-clusters">â€”</div>
-        <div class="dash-stat-label">Clusters</div>
-      </div>
-    </section>
-    <div id="dataset-empty-state" class="dataset-empty-state" role="status" hidden>
-      <span class="material-icons" aria-hidden="true">database</span>
-      <div class="empty-state-copy">
-        <strong id="dataset-empty-title">No catalog indexed</strong>
-        <span id="dataset-empty-message">Add a Gaia catalog or astronomy papers to populate this workspace.</span>
-      </div>
-      <button id="empty-import-btn" class="empty-state-action" type="button">Load a catalog</button>
+<div class="app-shell">
+  <header class="app-topbar">
+    <div class="topbar-left">
+      <a class="topbar-brand" href="/static/chat.html">
+        <img src="/static/TaarYaLogo.png" alt="" class="topbar-logo" width="22" height="22">
+        <span>TaarYa</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="topbar-workspace-label">Status</span>
+      <span id="active-project-name" class="topbar-project-name">No project selected</span>
     </div>
-    <details class="graph-inventory">
-      <summary>Graph inventory <span>Node types</span></summary>
-      <div class="graph-breakdown" id="graph-breakdown">
-        <div class="graph-mini"><div class="graph-mini-val" id="neo-stars">â€”</div><div class="graph-mini-lbl">Star nodes</div></div>
-        <div class="graph-mini"><div class="graph-mini-val" id="neo-papers">â€”</div><div class="graph-mini-lbl">Paper nodes</div></div>
-        <div class="graph-mini"><div class="graph-mini-val" id="neo-clusters">â€”</div><div class="graph-mini-lbl">Cluster nodes</div></div>
+    <div class="topbar-right">
+      <div class="topbar-status" id="system-status" role="status" aria-live="polite">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span>Checking services</span>
       </div>
-    </details>
+      <button class="theme-toggle" id="theme-toggle" type="button" title="Switch color theme" aria-label="Switch color theme">
+        <span class="material-icons icon-light-mode" aria-hidden="true">light_mode</span>
+        <span class="material-icons icon-dark-mode" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+  </header>
 
-    <div class="dash-grid">
+  <div class="app-layout">
+    <div id="sidebar-mount"></div>
 
-      <!-- Sky coverage map -->
-      <section class="sky-map-wrap" aria-labelledby="space-volume-title">
-        <div class="space-volume-heading">
-          <div><h2 id="space-volume-title">Sky volume</h2></div>
-          <span class="space-volume-note">3D source distribution</span>
+    <main class="main-content dashboard-content">
+      <header class="page-heading">
+        <div>
+          <h1>Indexed Sky Workspace</h1>
+          <p>Gaia sources, astronomy papers, knowledge-graph status, and discovery candidates</p>
         </div>
-        <div class="sky-map-toolbar">
-          <div class="sky-filter-group">
-            <div class="sky-filter">
-              <label for="volume-min-parallax">Min Parallax (mas)</label>
-              <input id="volume-min-parallax" type="number" step="0.1" min="0" placeholder="e.g. 2.0">
-            </div>
-            <div class="sky-filter">
-              <label for="volume-mag-limit">Max G Mag</label>
-              <input id="volume-mag-limit" type="number" step="0.1" min="0" placeholder="e.g. 16.5">
-            </div>
-          </div>
-          <div class="sky-map-actions">
-            <button id="volume-refresh-btn" class="btn btn-primary" type="button" style="height:38px;">
-              <span class="material-icons" style="font-size:17px;">refresh</span> Refresh
+      </header>
+
+      <section class="dash-toolbar" aria-label="Search and system status">
+        <div class="qs-card">
+          <label for="quick-q">Find a source or paper</label>
+          <div class="qs-input-row">
+            <input type="text" id="quick-q" placeholder="Gaia source ID, object name, paper, or coordinates">
+            <button id="qs-btn" class="btn btn-primary" type="button" aria-label="Search archive">
+              <span class="material-icons" aria-hidden="true">search</span>
+              <span>Search</span>
             </button>
-            <button id="volume-reset-btn" class="btn btn-secondary" type="button" style="height:38px;">
-              Reset
-            </button>
           </div>
+          <div id="quick-results" class="results-region"></div>
         </div>
-          <div class="sky-zoom-group">
-            <label for="volume-zoom">Zoom</label>
-            <button id="zoom-out-btn" class="btn btn-secondary" type="button" style="height:34px;width:34px;padding:0;">-</button>
-          <input id="volume-zoom" type="range" min="0.2" max="24" step="0.05" value="1">
-            <button id="zoom-in-btn" class="btn btn-secondary" type="button" style="height:34px;width:34px;padding:0;">+</button>
-            <button id="zoom-reset-btn" class="btn btn-secondary" type="button" style="height:34px;">Reset View</button>
-            <span id="volume-zoom-value" class="sky-zoom-value">1.00x</span>
-          </div>
-        <div class="sky-globe-shell" style="margin-bottom:12px;">
-          <canvas id="sky-globe-canvas" aria-label="3D space volume map"></canvas>
-          <div class="sky-globe-hud">
-            <div class="sky-globe-hint">Drag to rotate the space volume</div>
-            <div class="sky-globe-readout" id="sky-globe-readout">Loading space volume...</div>
-          </div>
-        </div>
-        <div class="sky-map-legend">
-          <span class="legend-chip"><span class="legend-swatch hot"></span> Blue-white = hotter</span>
-          <span class="legend-chip"><span class="legend-swatch mid"></span> Amber = intermediate</span>
-          <span class="legend-chip"><span class="legend-swatch cool"></span> White = cooler</span>
-          <span class="legend-chip"><span class="legend-swatch quality"></span> RUWE dims weak-quality stars</span>
-        </div>
-        <div class="catalog-color-legend" id="catalog-color-legend"></div>
-        <div class="object-class-legend" id="object-class-legend"></div>
-        <svg id="sky-svg" viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" style="display:none;">
-          <!-- Background -->
-          <rect width="600" height="240" fill="#050810" rx="6"/>
-
-          <!-- Subtle grid lines -->
-          <!-- RA lines every 60Â° -->
-          <g stroke="rgba(255,255,255,0.06)" stroke-width="0.5">
-            <line x1="0"   y1="0" x2="0"   y2="240"/>
-            <line x1="100" y1="0" x2="100" y2="240"/>
-            <line x1="200" y1="0" x2="200" y2="240"/>
-            <line x1="300" y1="0" x2="300" y2="240"/>
-            <line x1="400" y1="0" x2="400" y2="240"/>
-            <line x1="500" y1="0" x2="500" y2="240"/>
-            <line x1="600" y1="0" x2="600" y2="240"/>
-          </g>
-          <!-- Dec lines every 30Â° -->
-          <g stroke="rgba(255,255,255,0.06)" stroke-width="0.5">
-            <line x1="0" y1="40"  x2="600" y2="40"/>
-            <line x1="0" y1="80"  x2="600" y2="80"/>
-            <line x1="0" y1="120" x2="600" y2="120"/>
-            <line x1="0" y1="160" x2="600" y2="160"/>
-            <line x1="0" y1="200" x2="600" y2="200"/>
-          </g>
-
-          <!-- Equator highlight -->
-          <line x1="0" y1="120" x2="600" y2="120"
-                stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="4 4"/>
-
-          <!-- Galactic plane approx (rough sinusoid) -->
-          <path d="M0,155 C60,90 120,60 180,95 S300,175 360,155 S480,60 540,90 S600,130 600,130"
-                fill="none" stroke="rgba(251,191,36,0.18)" stroke-width="1.5" stroke-dasharray="3 3"/>
-
-          <!-- RA labels -->
-          <g fill="rgba(255,255,255,0.25)" font-size="8" font-family="monospace">
-            <text x="2"   y="235">0h</text>
-            <text x="96"  y="235">4h</text>
-            <text x="196" y="235">8h</text>
-            <text x="293" y="235">12h</text>
-            <text x="393" y="235">16h</text>
-            <text x="493" y="235">20h</text>
-            <text x="584" y="235">24h</text>
-          </g>
-          <!-- Dec labels -->
-          <g fill="rgba(255,255,255,0.25)" font-size="8" font-family="monospace" text-anchor="end">
-            <text x="598" y="43">+60Â°</text>
-            <text x="598" y="83">+30Â°</text>
-            <text x="598" y="123">0Â°</text>
-            <text x="598" y="163">-30Â°</text>
-            <text x="598" y="203">-60Â°</text>
-          </g>
-
-          <!-- Galactic plane label -->
-          <text x="285" y="170" fill="rgba(251,191,36,0.45)" font-size="8"
-                font-family="monospace">galactic plane</text>
-
-          <!-- Region circles â€” injected by JS -->
-          <g id="sky-regions"></g>
-        </svg>
-        <div style="display:none;">
-          <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,0.35);">
-            <span style="display:inline-block;width:24px;height:1px;border-top:1px dashed rgba(251,191,36,.5);"></span>
-            Galactic plane
-          </div>
-          <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,0.35);">
-            <span style="display:inline-block;width:24px;height:1px;border-top:1px dashed rgba(255,255,255,.3);"></span>
-            Celestial equator
+        <div class="system-status">
+          <div class="status-heading"><span class="status-indicator" aria-hidden="true"></span><span>Connected services</span></div>
+          <div class="backend-row" id="backend-badges">
+            <span class="be-badge be-offline"><span class="be-badge-dot be-dot-off"></span>Loading…</span>
           </div>
         </div>
       </section>
 
-      <aside class="side-stack" aria-label="Research tools">
-        <div class="workbench-tabs" role="tablist" aria-label="Research tools">
-          <button id="tool-tab-clusters" class="workbench-tab" type="button" role="tab" aria-selected="true" aria-controls="tool-panel-clusters" tabindex="0" data-tool-tab="clusters">Clusters</button>
-          <button id="tool-tab-discovery" class="workbench-tab" type="button" role="tab" aria-selected="false" aria-controls="tool-panel-discovery" tabindex="-1" data-tool-tab="discovery">Discovery</button>
-          <button id="tool-tab-import" class="workbench-tab" type="button" role="tab" aria-selected="false" aria-controls="tool-panel-import" tabindex="-1" data-tool-tab="import">Catalog</button>
+      <section class="dash-stats-row" id="stats-row" aria-label="Indexed data summary">
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-stars">-</div>
+          <div class="dash-stat-label">Stars</div>
         </div>
-        <section id="tool-panel-clusters" class="workbench-panel region-list" role="tabpanel" aria-labelledby="tool-tab-clusters" tabindex="0">
-          <div class="panel-heading"><h2>Data-driven clusters</h2><span>REGIONS</span></div>
-          <div id="region-rows">
-            <div style="text-align:center;padding:24px;color:var(--dashboard-panel-text-muted);font-size:12px;">Loadingâ€¦</div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-papers">-</div>
+          <div class="dash-stat-label">Papers</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-nodes">-</div>
+          <div class="dash-stat-label">Graph nodes</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-rels">-</div>
+          <div class="dash-stat-label">Relations</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-value" id="stat-clusters">-</div>
+          <div class="dash-stat-label">Clusters</div>
+        </div>
+      </section>
+      <div id="dataset-empty-state" class="dataset-empty-state" role="status" hidden>
+        <span class="material-icons" aria-hidden="true">database</span>
+        <div class="empty-state-copy">
+          <strong id="dataset-empty-title">No catalog indexed</strong>
+          <span id="dataset-empty-message">Add a Gaia catalog or astronomy papers to populate this workspace.</span>
+        </div>
+        <button id="empty-import-btn" class="btn btn-secondary" type="button">Load a catalog</button>
+      </div>
+      <details class="graph-inventory">
+        <summary>Graph inventory <span>(Node types)</span></summary>
+        <div class="graph-breakdown" id="graph-breakdown">
+          <div class="graph-mini"><div class="graph-mini-val" id="neo-stars">-</div><div class="graph-mini-lbl">Star nodes</div></div>
+          <div class="graph-mini"><div class="graph-mini-val" id="neo-papers">-</div><div class="graph-mini-lbl">Paper nodes</div></div>
+          <div class="graph-mini"><div class="graph-mini-val" id="neo-clusters">-</div><div class="graph-mini-lbl">Cluster nodes</div></div>
+        </div>
+      </details>
+
+      <div class="dash-grid">
+
+        <section class="sky-map-wrap" aria-labelledby="space-volume-title">
+          <div class="space-volume-heading">
+            <h2 id="space-volume-title">Sky volume</h2>
+            <span class="space-volume-note">3D source distribution</span>
           </div>
+          <div class="sky-map-toolbar">
+            <div class="sky-filter-group">
+              <div class="sky-filter">
+                <label for="volume-min-parallax">Min Parallax (mas)</label>
+                <input id="volume-min-parallax" type="number" step="0.1" min="0" placeholder="e.g. 2.0">
+              </div>
+              <div class="sky-filter">
+                <label for="volume-mag-limit">Max G Mag</label>
+                <input id="volume-mag-limit" type="number" step="0.1" min="0" placeholder="e.g. 16.5">
+              </div>
+            </div>
+            <div class="sky-map-actions">
+              <button id="volume-refresh-btn" class="btn btn-primary" type="button">
+                <span class="material-icons" aria-hidden="true">refresh</span>
+                <span>Refresh</span>
+              </button>
+              <button id="volume-reset-btn" class="btn btn-secondary" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="sky-zoom-group">
+            <label for="volume-zoom">Zoom</label>
+            <button id="zoom-out-btn" class="btn btn-secondary" type="button" aria-label="Zoom out">-</button>
+            <input id="volume-zoom" type="range" min="0.2" max="24" step="0.05" value="1">
+            <button id="zoom-in-btn" class="btn btn-secondary" type="button" aria-label="Zoom in">+</button>
+            <button id="zoom-reset-btn" class="btn btn-secondary" type="button">Reset View</button>
+            <span id="volume-zoom-value" class="sky-zoom-value">1.00x</span>
+          </div>
+          <div class="sky-globe-shell">
+            <canvas id="sky-globe-canvas" aria-label="3D space volume map"></canvas>
+            <div class="sky-globe-hud">
+              <div class="sky-globe-hint">Drag to rotate the space volume</div>
+              <div class="sky-globe-readout" id="sky-globe-readout">Loading space volume…</div>
+            </div>
+          </div>
+          <div class="sky-map-legend">
+            <span class="legend-chip"><span class="legend-swatch hot"></span> Blue-white = hotter</span>
+            <span class="legend-chip"><span class="legend-swatch mid"></span> Amber = intermediate</span>
+            <span class="legend-chip"><span class="legend-swatch cool"></span> White = cooler</span>
+            <span class="legend-chip"><span class="legend-swatch quality"></span> RUWE dims weak-quality stars</span>
+          </div>
+          <div class="catalog-color-legend" id="catalog-color-legend"></div>
+          <div class="object-class-legend" id="object-class-legend"></div>
+          <svg id="sky-svg" viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" hidden>
+            <rect width="600" height="240" fill="#111318" rx="6"/>
+            <g id="sky-regions"></g>
+          </svg>
         </section>
 
-        <section id="tool-panel-discovery" class="workbench-panel discovery-panel" role="tabpanel" aria-labelledby="tool-tab-discovery" tabindex="0" hidden>
-          <div class="panel-heading"><h2>Discovery candidates</h2><span>RANKING</span></div>
-          <div class="discovery-toolbar">
-            <div class="discovery-controls">
-              <div class="discovery-control">
-                <label for="discovery-mode-select">Ranking Mode</label>
-                <select id="discovery-mode-select">
-                  <option value="strict">Strict</option>
-                  <option value="balanced" selected>Balanced</option>
-                  <option value="aggressive">Aggressive</option>
+        <aside class="side-stack" aria-label="Research tools">
+          <div class="workbench-tabs" role="tablist" aria-label="Research tools">
+            <button id="tool-tab-clusters" class="workbench-tab" type="button" role="tab" aria-selected="true" aria-controls="tool-panel-clusters" tabindex="0" data-tool-tab="clusters">Clusters</button>
+            <button id="tool-tab-discovery" class="workbench-tab" type="button" role="tab" aria-selected="false" aria-controls="tool-panel-discovery" tabindex="-1" data-tool-tab="discovery">Discovery</button>
+            <button id="tool-tab-import" class="workbench-tab" type="button" role="tab" aria-selected="false" aria-controls="tool-panel-import" tabindex="-1" data-tool-tab="import">Catalog</button>
+          </div>
+          <section id="tool-panel-clusters" class="workbench-panel region-list" role="tabpanel" aria-labelledby="tool-tab-clusters" tabindex="0">
+            <div class="panel-heading"><h2>Data-driven clusters</h2><span>Regions</span></div>
+            <div id="region-rows">
+              <div class="ty-state-center">Loading…</div>
+            </div>
+          </section>
+
+          <section id="tool-panel-discovery" class="workbench-panel discovery-panel" role="tabpanel" aria-labelledby="tool-tab-discovery" tabindex="0" hidden>
+            <div class="panel-heading"><h2>Discovery candidates</h2><span>Ranking</span></div>
+            <div class="discovery-toolbar">
+              <div class="discovery-controls">
+                <div class="discovery-control">
+                  <label for="discovery-mode-select">Ranking Mode</label>
+                  <select id="discovery-mode-select">
+                    <option value="strict">Strict</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="aggressive">Aggressive</option>
+                  </select>
+                </div>
+                <button id="discovery-refresh-btn" class="btn btn-secondary" type="button">Refresh</button>
+              </div>
+            </div>
+            <div class="discovery-catalog-row" id="discovery-catalog-row">
+              <span class="catalog-pill">Loading catalogs…</span>
+            </div>
+            <div class="discovery-summary" id="discovery-summary">
+              <div class="discovery-summary-card">
+                <div class="discovery-summary-value" id="discovery-total">-</div>
+                <div class="discovery-summary-label">Candidates</div>
+              </div>
+              <div class="discovery-summary-card">
+                <div class="discovery-summary-value" id="discovery-catalogs">-</div>
+                <div class="discovery-summary-label">Catalogs</div>
+              </div>
+              <div class="discovery-summary-card">
+                <div class="discovery-summary-value" id="discovery-overlaps">-</div>
+                <div class="discovery-summary-label">Cross-matches</div>
+              </div>
+            </div>
+            <div class="discovery-list" id="discovery-list">
+              <div class="panel-meta">Loading discovery candidates…</div>
+            </div>
+          </section>
+
+          <section id="tool-panel-import" class="workbench-panel catalog-import-panel" role="tabpanel" aria-labelledby="tool-tab-import" tabindex="0" hidden>
+            <div class="panel-heading"><h2>Catalog import</h2><span>Ingest</span></div>
+            <div class="catalog-import-grid">
+              <div class="catalog-import-field">
+                <label for="catalog-source-select">Catalog Source</label>
+                <select id="catalog-source-select">
+                  <option value="WISE">WISE</option>
+                  <option value="2MASS">2MASS</option>
+                  <option value="PAN-STARRS">Pan-STARRS</option>
+                  <option value="GAIA">Gaia</option>
                 </select>
               </div>
-              <button id="discovery-refresh-btn" class="btn btn-secondary" type="button" style="height:34px;">Refresh</button>
+              <div class="catalog-import-field">
+                <label for="catalog-file-path">Server File Path</label>
+                <input id="catalog-file-path" type="text" placeholder="/data/wise_catalog.csv">
+              </div>
             </div>
-          </div>
-          <div class="discovery-catalog-row" id="discovery-catalog-row">
-            <span class="catalog-pill">Loading catalogs…</span>
-          </div>
-          <div class="discovery-summary" id="discovery-summary">
-            <div class="discovery-summary-card">
-              <div class="discovery-summary-value" id="discovery-total">—</div>
-              <div class="discovery-summary-label">Candidates</div>
+            <div class="catalog-import-actions">
+              <button id="catalog-ingest-btn" class="btn btn-secondary" type="button">Ingest Server File</button>
+              <input id="catalog-file-input" class="catalog-file-input" type="file" accept=".csv,.json,.jsonl,.fits,.fit">
+              <button id="catalog-choose-file-btn" class="btn btn-secondary" type="button">Choose File</button>
+              <span id="catalog-file-name" class="catalog-pill">No file selected</span>
+              <button id="catalog-upload-btn" class="btn btn-primary" type="button">Upload &amp; Ingest</button>
             </div>
-            <div class="discovery-summary-card">
-              <div class="discovery-summary-value" id="discovery-catalogs">—</div>
-              <div class="discovery-summary-label">Catalogs</div>
-            </div>
-            <div class="discovery-summary-card">
-              <div class="discovery-summary-value" id="discovery-overlaps">—</div>
-              <div class="discovery-summary-label">Cross-matches</div>
-            </div>
-          </div>
-          <div class="discovery-list" id="discovery-list">
-            <div style="color:var(--dashboard-panel-text-muted);font-size:12px;padding:10px 0;">Loading discovery candidates…</div>
-          </div>
-        </section>
-
-        <section id="tool-panel-import" class="workbench-panel catalog-import-panel" role="tabpanel" aria-labelledby="tool-tab-import" tabindex="0" hidden>
-          <div class="panel-heading"><h2>Catalog import</h2><span>INGEST</span></div>
-          <div class="catalog-import-grid">
-            <div class="catalog-import-field">
-              <label for="catalog-source-select">Catalog Source</label>
-              <select id="catalog-source-select">
-                <option value="WISE">WISE</option>
-                <option value="2MASS">2MASS</option>
-                <option value="PAN-STARRS">Pan-STARRS</option>
-                <option value="GAIA">Gaia</option>
-              </select>
-            </div>
-            <div class="catalog-import-field">
-              <label for="catalog-file-path">Server File Path</label>
-              <input id="catalog-file-path" type="text" placeholder="C:\\data\\wise_catalog.csv">
-            </div>
-          </div>
-          <div class="catalog-import-actions">
-            <button id="catalog-ingest-btn" class="btn btn-secondary" type="button">Ingest Server File</button>
-            <input id="catalog-file-input" class="catalog-file-input" type="file" accept=".csv,.json,.jsonl,.fits,.fit">
-            <button id="catalog-choose-file-btn" class="btn btn-secondary" type="button">Choose File</button>
-            <span id="catalog-file-name" class="catalog-pill">No file selected</span>
-            <button id="catalog-upload-btn" class="btn btn-primary" type="button">Upload &amp; Ingest</button>
-          </div>
-          <div id="catalog-import-status" class="catalog-import-status">Use a server path or upload a local catalog to add it to the shared dataset.</div>
-        </section>
-      </aside>
-    </div>
-
-
-  </main>
+            <div id="catalog-import-status" class="catalog-import-status">Use a server path or upload a local catalog to add it to the shared dataset.</div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
 </div>
 
 <script src="/static/taarya-api.js"></script>
@@ -985,15 +293,15 @@
   'use strict';
   const { api, render } = TaarYa;
 
-  /* â”€â”€ Region dot colours â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* Region dot colours */
   const REGION_COLORS = ['#38bdf8', '#6ee7b7', '#f472b6'];
 
-  /* â”€â”€ Map helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-  // Equirectangular projection: RA 0-360 â†’ x 0-600, Dec -90..90 â†’ y 240..0
+  /* Map helpers */
+  // Equirectangular projection: RA 0-360 -> x 0-600, Dec -90..90 -> y 240..0
   function raToX(ra)  { return (ra / 360) * 600; }
   function decToY(dec){ return (90 - dec) / 180 * 240; }
 
-  // Radius in degrees â†’ approximate SVG radius (1Â° â‰ˆ 1.67px in RA direction)
+  // Radius in degrees -> approximate SVG radius (1 deg ~ 1.67px in RA direction)
   function degToR(deg, dec) {
     const raPx  = (deg / 360) * 600;
     const decPx = (deg / 180) * 240;
@@ -1294,7 +602,7 @@
     };
   }
 
-  /* â”€â”€ Load stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* Load stats */
   api.stats().then(data => {
     const pg  = data.postgresql || {};
     const qd  = data.qdrant     || {};
@@ -1406,7 +714,7 @@
 
   function renderRegions(regions) {
     if (!regions.length) {
-      volumeRowsEl.innerHTML = '<div style="color:var(--dashboard-panel-text-muted);font-size:12px;padding:12px 0;">No clusters found for the current space-volume filters.</div>';
+      volumeRowsEl.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:12px 0;">No clusters found for the current space-volume filters.</div>';
       return;
     }
 
@@ -1419,7 +727,7 @@
       rowsHTML += `
         <div class="region-row" data-cluster-index="${i}" style="cursor:pointer;">
           <div style="display:flex;align-items:center;">
-            <div class="region-dot" style="background:${color};box-shadow:0 0 6px ${color}66;"></div>
+            <div class="region-dot" style="background:${color};"></div>
             <div>
               <div class="region-name">${r.name}</div>
               <div class="region-coords">RA ${Number(r.ra || 0).toFixed(1)} deg | Dec ${Number(r.dec || 0).toFixed(1)} deg | ${distance}</div>
@@ -1453,7 +761,7 @@
     renderCatalogLegend(catalogSummary);
 
     if (!candidates.length) {
-      discoveryListEl.innerHTML = `<div style="color:var(--dashboard-panel-text-muted);font-size:12px;padding:10px 0;">No discovery candidates yet in ${escapeHtml(mode)} mode.</div>`;
+      discoveryListEl.innerHTML = `<div style="color:var(--text-muted);font-size:12px;padding:10px 0;">No discovery candidates yet in ${escapeHtml(mode)} mode.</div>`;
       return;
     }
 
@@ -1521,7 +829,7 @@
 
   async function loadDiscovery({ silent = false } = {}) {
     if (!silent) {
-      discoveryListEl.innerHTML = '<div style="color:var(--dashboard-panel-text-muted);font-size:12px;padding:10px 0;">Loading discovery candidates...</div>';
+      discoveryListEl.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:10px 0;">Loading discovery candidates...</div>';
     }
 
     const mode = discoveryModeEl && discoveryModeEl.value ? discoveryModeEl.value : 'balanced';
@@ -1689,9 +997,9 @@
   syncIngestionStatus();
   setInterval(syncIngestionStatus, 15000);
 
-  /* â”€â”€ Quick search â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   document.getElementById('qs-btn').addEventListener('click', runSearch);
   document.getElementById('quick-q').addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter') runSearch();
   });
 
@@ -1719,16 +1027,14 @@
       }
       out.innerHTML = html || render.emptyState(`No results for "${q}"`);
     } catch (err) {
-      out.innerHTML = render.emptyState('Search failed â€” ' + err.message);
+      out.innerHTML = render.emptyState('Search failed: ' + err.message);
     }
   }
 
-  /* â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-  function fmt(n)   { return n != null ? Number(n).toLocaleString() : 'â€”'; }
+  function fmt(n) { return n != null ? Number(n).toLocaleString() : '-'; }
   function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
   function sectionHead(t) {
-    return `<div style="font-size:10px;color:var(--text-muted);margin:14px 0 8px;
-                        text-transform:uppercase;letter-spacing:1px;">${t}</div>`;
+    return `<div class="panel-meta" style="margin:12px 0 6px;">${t}</div>`;
   }
 
   function escapeHtml(value) {
@@ -2009,10 +1315,10 @@
     if (!catalogImportStatusEl) return;
     catalogImportStatusEl.textContent = message;
     const colors = {
-      muted: 'var(--dashboard-panel-text-muted)',
+      muted: 'var(--text-muted)',
       success: 'var(--success)',
       error: 'var(--error)',
-      info: 'var(--dashboard-panel-text-secondary)',
+      info: 'var(--text-secondary)',
     };
     catalogImportStatusEl.style.color = colors[tone] || colors.muted;
   }
