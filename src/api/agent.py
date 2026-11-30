@@ -1,14 +1,12 @@
 """Agent query API route — includes SSE streaming endpoint."""
 from fastapi import APIRouter, Query
-from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 
 from src.agent.agent import ask as agent_ask
-from src.services.agent_service import AgentService
+from src.api._errors import translate_backend_errors
 from src.schemas import AskRequest
 
 router = APIRouter(prefix="/agent", tags=["Agent"])
-_svc = AgentService()
 
 
 @router.post("/ask")
@@ -20,10 +18,8 @@ async def ask_agent(request: AskRequest):
     (spatial search, paper search, graph traversal), run them,
     and synthesize a response.
     """
-    try:
+    with translate_backend_errors("Agent unavailable"):
         return agent_ask(request.query, request.chat_history, request.session_id)
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Agent unavailable: {e}")
 
 
 @router.get("/ask")
@@ -31,7 +27,8 @@ async def ask_agent_get(
     q: str = Query(..., min_length=3, description="Your astronomy question"),
 ):
     """Ask TaarYa (GET version for quick queries)."""
-    return _svc.ask(q)
+    with translate_backend_errors("Agent unavailable"):
+        return agent_ask(q)
 
 
 @router.post("/ask/stream")

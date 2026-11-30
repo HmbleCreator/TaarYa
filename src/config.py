@@ -55,14 +55,14 @@ class Settings:
 
     neo4j_uri: str = _get_env("NEO4J_URI", "bolt://localhost:7687") or "bolt://localhost:7687"
     neo4j_user: str = _get_env("NEO4J_USER", "neo4j") or "neo4j"
-    neo4j_password: str = _get_env("NEO4J_PASSWORD", "taarya123") or "taarya123"
+    neo4j_password: str = _get_env("NEO4J_PASSWORD", "") or ""
 
     database_url: Optional[str] = _get_env("DATABASE_URL")
     postgres_host: str = _get_env("POSTGRES_HOST", "localhost") or "localhost"
     postgres_port: int = _get_env_int("POSTGRES_PORT", 5432)
     postgres_db: str = _get_env("POSTGRES_DB", "astronomy") or "astronomy"
     postgres_user: str = _get_env("POSTGRES_USER", "taarya") or "taarya"
-    postgres_password: str = _get_env("POSTGRES_PASSWORD", "taarya123") or "taarya123"
+    postgres_password: str = _get_env("POSTGRES_PASSWORD", "") or ""
 
     qdrant_host: str = _get_env("QDRANT_HOST", "localhost") or "localhost"
     qdrant_port: int = _get_env_int("QDRANT_PORT", 6333)
@@ -89,8 +89,9 @@ class Settings:
         """Construct PostgreSQL connection URL."""
         if self.database_url:
             return self.database_url
+        auth = f"{self.postgres_user}:{self.postgres_password}" if self.postgres_password else self.postgres_user
         return (
-            f"postgresql://{self.postgres_user}:{self.postgres_password}"
+            f"postgresql://{auth}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 

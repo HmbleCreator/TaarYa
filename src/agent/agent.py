@@ -184,27 +184,7 @@ async def build_system_prompt() -> str:
 
 def build_system_prompt_sync() -> str:
     """Bridge the async prompt builder into sync agent entry points."""
-    try:
-        asyncio.get_running_loop()
-    except RuntimeError:
-        return asyncio.run(build_system_prompt())
-
-    result_holder: Dict[str, str] = {}
-    error_holder: Dict[str, Exception] = {}
-
-    def _runner():
-        try:
-            result_holder["prompt"] = asyncio.run(build_system_prompt())
-        except Exception as exc:  # pragma: no cover - defensive bridge
-            error_holder["error"] = exc
-
-    thread = Thread(target=_runner, daemon=True)
-    thread.start()
-    thread.join()
-
-    if "error" in error_holder:
-        raise error_holder["error"]
-    return result_holder["prompt"]
+    return _run_async_sync(build_system_prompt())
 
 
 def _coverage_followup_hint(coverage: Dict[str, Any]) -> str:
@@ -221,7 +201,7 @@ def _coverage_followup_hint(coverage: Dict[str, Any]) -> str:
 
 
 def _run_async_sync(coro):
-    """Bridge async DB helpers into the current sync agent path."""
+    """Bridge async helpers into sync callers even when a loop is already running."""
     try:
         asyncio.get_running_loop()
     except RuntimeError:
@@ -399,37 +379,32 @@ def _get_llm():
                 temperature=0,
             )
         except Exception as e:
-            logger.warning(f"OpenAI init failed: {e}, falling back to Ollama")
+            logger.warning("OpenAI init failed: %s, falling back to Ollama", e)
 
-    try:
-        from langchain_community.chat_models import ChatOllama
-
-        logger.info(f"Using Ollama LLM ({settings.ollama_model})")
-        return ChatOllama(
-            base_url=settings.ollama_base_url,
-            model=settings.ollama_model,
-            temperature=0,
-        )
-    except ImportError:
-        pass
-
-    try:
-        from langchain.chat_models import ChatOllama
-
-        logger.info(f"Using Ollama LLM ({settings.ollama_model})")
-        return ChatOllama(
-            base_url=settings.ollama_base_url,
-            model=settings.ollama_model,
-            temperature=0,
-        )
-    except (ImportError, Exception):
-        pass
+    for module_name in ("langchain_community.chat_models", "langchain.chat_models"):
+        try:
+            mod = __import__(module_name, fromlist=["ChatOllama"])
+            logger.info("Using Ollama LLM (%s)", settings.ollama_model)
+            return mod.ChatOllama(
+                base_url=settings.ollama_base_url,
+                model=settings.ollama_model,
+                temperature=0,
+            )
+        except (ImportError, Exception):
+            continue
 
     raise RuntimeError(
         "No LLM available. Either set OPENAI_API_KEY in .env "
         "or install and run Ollama (ollama serve) with a model "
         f"(ollama pull {settings.ollama_model})"
     )
+
+
+def _persist_exchange(session_id: Optional[str], query: str, answer: str, tool_trace: Dict[str, Any]) -> None:
+    """Persist user/assistant messages and trigger title generation."""
+    _run_async_sync(save_message(session_id, "user", query))
+    _run_async_sync(save_message(session_id, "assistant", answer, tool_trace))
+    _run_async_sync(generate_session_title(session_id, query, answer))
 
 
 class AstronomyAgent:
@@ -520,9 +495,7 @@ class AstronomyAgent:
 
             answer = _normalize_agent_answer(result.get("output", "I couldn't generate a response."))
             tool_trace = {"tools_used": tools_used, "tool_outputs": tool_outputs}
-            _run_async_sync(save_message(session_id, "user", query))
-            _run_async_sync(save_message(session_id, "assistant", answer, tool_trace))
-            _run_async_sync(generate_session_title(session_id, query, answer))
+            _persist_exchange(session_id, query, answer, tool_trace)
             return {
                 "answer": answer,
                 "tools_used": tools_used,
@@ -530,11 +503,9 @@ class AstronomyAgent:
                 "query": query,
             }
         except Exception as e:
-            logger.error(f"Agent error: {e}")
+            logger.error("Agent error: %s", e)
             fallback = self._fallback_response(query)
-            _run_async_sync(save_message(session_id, "user", query))
-            _run_async_sync(save_message(session_id, "assistant", fallback["answer"], {"tools_used": fallback.get("tools_used", [])}))
-            _run_async_sync(generate_session_title(session_id, query, fallback["answer"]))
+            _persist_exchange(session_id, query, fallback["answer"], {"tools_used": fallback.get("tools_used", [])})
             return fallback
 
     def _fallback_response(self, query: str) -> Dict[str, Any]:

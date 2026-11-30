@@ -333,7 +333,7 @@ def request_region_ingestion(
         dec: Declination center in degrees (-90 to 90)
         radius_deg: Search radius in degrees (default 1.0)
     """
-    from datetime import datetime
+    from datetime import datetime, timezone
     from src.ingestion.gaia_query import query_gaia_region
     from src.models import Region
     from sqlalchemy import text
@@ -373,7 +373,7 @@ def request_region_ingestion(
                     dec=dec,
                     radius_deg=radius_deg,
                     star_count=inserted,
-                    ingested_at=datetime.datetime.now(datetime.timezone.utc),
+                    ingested_at=datetime.now(timezone.utc),
                 )
             )
             session.commit()
@@ -552,6 +552,14 @@ def discovery_batch_run(mode: str = "high_velocity", min_snr: float = 5.0, limit
         return f"Batch discovery failed: {str(e)}"
 
 
+_VIZIER_DETAILS = {
+    "2MASS": lambda m: f"    - Jmag: {m.get('Jmag')}, Hmag: {m.get('Hmag')}, Kmag: {m.get('Kmag')}\n",
+    "AllWISE": lambda m: f"    - W1mag: {m.get('W1mag')}, W2mag: {m.get('W2mag')}\n",
+    "Chandra": lambda m: f"    - CSC2 ID: {m.get('name')}, F_x: {m.get('flux')}\n",
+    "GALEX": lambda m: f"    - FUV: {m.get('FUV')}, NUV: {m.get('NUV')}\n",
+}
+
+
 @tool
 def multi_wavelength_cross_match(ra: float, dec: float, radius_arcsec: float = 2.0) -> str:
     """Cross-match a position with major astronomical catalogs (2MASS, AllWISE, Chandra).
@@ -566,23 +574,20 @@ def multi_wavelength_cross_match(ra: float, dec: float, radius_arcsec: float = 2
     """
     try:
         results = _vizier.cross_match_object(ra, dec, radius_arcsec)
-        
+
         output = f"VizieR Cross-Match Results for RA={ra}, Dec={dec}:\n"
         found = False
         for cat, matches in results.items():
             if matches:
                 found = True
                 output += f"  - Catalog: {cat} ({len(matches)} match found)\n"
-                # Display the first match with basic info
-                m = matches[0]
-                if cat == "2MASS": output += f"    - Jmag: {m.get('Jmag')}, Hmag: {m.get('Hmag')}, Kmag: {m.get('Kmag')}\n"
-                if cat == "AllWISE": output += f"    - W1mag: {m.get('W1mag')}, W2mag: {m.get('W2mag')}\n"
-                if cat == "Chandra": output += f"    - CSC2 ID: {m.get('name')}, F_x: {m.get('flux')}\n"
-                if cat == "GALEX": output += f"    - FUV: {m.get('FUV')}, NUV: {m.get('NUV')}\n"
+                formatter = _VIZIER_DETAILS.get(cat)
+                if formatter:
+                    output += formatter(matches[0])
 
         if not found:
             return f"No cross-catalog matches found for RA={ra}, Dec={dec} within {radius_arcsec} arcseconds."
-            
+
         return output
     except Exception as e:
         return f"VizieR cross-match failed: {str(e)}"

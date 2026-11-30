@@ -2,11 +2,14 @@
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
-from src.services.paper_service import PaperService
+from src.api._errors import translate_backend_errors
+from src.retrieval.graph_search import GraphSearch
+from src.retrieval.vector_search import VectorSearch
 from src.schemas import PaperSearchResponse, PaperTopicResponse, PapersByStarResponse
 
 router = APIRouter(prefix="/papers", tags=["Papers"])
-_svc = PaperService()
+_vector = VectorSearch()
+_graph = GraphSearch()
 
 
 class PaperSearchBody(BaseModel):
@@ -22,7 +25,8 @@ async def semantic_search(
     limit: int = Query(10, ge=1, le=50, description="Max results"),
 ):
     """Semantic search across indexed papers using vector similarity."""
-    results = _svc.semantic_search(query=q, limit=limit)
+    with translate_backend_errors("Vector database unavailable"):
+        results = _vector.search_similar(query_text=q, limit=limit)
     return PaperSearchResponse(query=q, count=len(results), results=results)
 
 
@@ -30,7 +34,8 @@ async def semantic_search(
 async def semantic_search_post(body: PaperSearchBody):
     """Semantic paper search (POST with JSON body)."""
     q = body.q or body.query or ""
-    results = _svc.semantic_search(query=q, limit=body.limit)
+    with translate_backend_errors("Vector database unavailable"):
+        results = _vector.search_similar(query_text=q, limit=body.limit)
     return PaperSearchResponse(query=q, count=len(results), results=results)
 
 
@@ -43,7 +48,11 @@ async def papers_for_star(
     ),
 ):
     """Find papers that mention a specific star (via knowledge graph)."""
-    papers = _svc.by_star(source_id, include_cluster_context=include_cluster_context)
+    with translate_backend_errors("Graph database unavailable"):
+        papers = _graph.find_star_papers(
+            source_id,
+            include_cluster_context=include_cluster_context,
+        )
     return PapersByStarResponse(source_id=source_id, count=len(papers), papers=papers)
 
 
@@ -53,5 +62,6 @@ async def papers_by_topic(
     limit: int = Query(20, ge=1, le=100),
 ):
     """Find papers by keyword in title/abstract (via knowledge graph)."""
-    papers = _svc.by_topic(keyword, limit=limit)
+    with translate_backend_errors("Graph database unavailable"):
+        papers = _graph.find_papers_about_topic(keyword, limit=limit)
     return PaperTopicResponse(keyword=keyword, count=len(papers), papers=papers)

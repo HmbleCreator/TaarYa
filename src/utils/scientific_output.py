@@ -317,3 +317,118 @@ def format_for_aladin(stars: List[Dict], filename: str = "taarya_output.vot") ->
         aladin_stars.append(s)
 
     return export_to_votable(aladin_stars)
+
+
+def analyze_catalog_overlap(
+    stars: List[Dict],
+    *,
+    ra: float,
+    dec: float,
+    radius_deg: float,
+    match_radius_arcsec: float = 3.0,
+) -> Dict:
+    """Compute per-catalog counts, pair-wise cross-matches, and unique rates."""
+    from src.retrieval._volume_projection import angular_separation_deg
+
+    catalogs: Dict[str, List[Dict]] = {}
+    for star in stars:
+        cat = (star.get("catalog_source") or "UNKNOWN").strip().upper()
+        catalogs.setdefault(cat, []).append(star)
+
+    catalog_names = sorted(catalogs.keys())
+    per_catalog = {c: len(catalogs[c]) for c in catalog_names}
+    match_deg = match_radius_arcsec / 3600.0
+
+    def _has_match(r1: float, d1: float, targets: List[Dict]) -> bool:
+        for s2 in targets:
+            r2, d2 = s2.get("ra"), s2.get("dec")
+            if r2 is not None and d2 is not None and angular_separation_deg(r1, d1, r2, d2) <= match_deg:
+                return True
+        return False
+
+    overlap_matrix: Dict[str, Dict] = {}
+    for i, c1 in enumerate(catalog_names):
+        for c2 in catalog_names[i + 1:]:
+            matches = sum(
+                1
+                for s1 in catalogs[c1]
+                if s1.get("ra") is not None and s1.get("dec") is not None and _has_match(s1["ra"], s1["dec"], catalogs[c2])
+            )
+            denom = min(len(catalogs[c1]), len(catalogs[c2]))
+            overlap_matrix[f"{c1}\u2194{c2}"] = {
+                "matches": matches,
+                "fraction": round(matches / denom, 3) if denom else 0.0,
+                f"{c1}_total": len(catalogs[c1]),
+                f"{c2}_total": len(catalogs[c2]),
+            }
+
+    unique_per_catalog: Dict[str, int] = {}
+    for cat_name in catalog_names:
+        others = [s for c, group in catalogs.items() if c != cat_name for s in group]
+        unique_per_catalog[cat_name] = sum(
+            1
+            for s1 in catalogs[cat_name]
+            if s1.get("ra") is not None and s1.get("dec") is not None and not _has_match(s1["ra"], s1["dec"], others)
+        )
+
+    multi_detected = len(stars) - sum(unique_per_catalog.values())
+    return {
+        "region": {"ra": ra, "dec": dec, "radius_deg": radius_deg},
+        "match_radius_arcsec": match_radius_arcsec,
+        "total_stars": len(stars),
+        "catalogs": per_catalog,
+        "pairwise_overlap": overlap_matrix,
+        "unique_per_catalog": unique_per_catalog,
+        "multi_catalog_detections": multi_detected,
+        "multi_catalog_fraction": round(multi_detected / len(stars), 3) if stars else 0.0,
+    }
+
+
+def prepare_hr_diagram_payload(
+    stars: List[Dict],
+    *,
+    ascii_mode: bool,
+    session_id: str,
+) -> Dict:
+    """Build either ASCII or Plotly HR-diagram response payload from star rows."""
+    from src.utils.hr_diagram import (
+        annotate_evolutionary_tracks,
+        format_evolutionary_tracks_for_plotly,
+        format_hr_diagram_for_plotly,
+        generate_ascii_hr_diagram,
+        generate_hr_diagram_data,
+    )
+
+    hr_data = generate_hr_diagram_data(stars)
+    stats = {
+        "total_stars": hr_data["total_stars"],
+        "population_distribution": hr_data["population_distribution"],
+        "color_range": hr_data["color_range"],
+        "magnitude_range": hr_data["magnitude_range"],
+    }
+    if ascii_mode:
+        return {
+            "format": "ascii",
+            "diagram": generate_ascii_hr_diagram(hr_data),
+            "session_id": session_id,
+            "statistics": stats,
+        }
+
+    return {
+        "format": "plotly",
+        "data": format_hr_diagram_for_plotly(hr_data),
+        "evolutionary_tracks": format_evolutionary_tracks_for_plotly(),
+        "track_metadata": [
+            {"key": t["key"], "name": t["name"], "reference": t["reference"]}
+            for t in annotate_evolutionary_tracks()
+        ],
+        "layout": {
+            "title": f"HR Diagram — {hr_data['total_stars']} stars",
+            "xaxis": {"title": "BP−RP (Color Index)", "range": [-0.5, 4.5]},
+            "yaxis": {"title": "Absolute G Magnitude", "autorange": "reversed"},
+            "showlegend": True,
+            "template": "plotly_dark",
+        },
+        "session_id": session_id,
+        "statistics": stats,
+    }

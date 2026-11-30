@@ -86,6 +86,23 @@ def _check_deterministic_exports() -> Dict[str, Any]:
         return _fail("scientific_exports", str(exc))
 
 
+def _wait_for_neo4j(max_attempts: int = 3, delay_s: float = 2.0) -> bool:
+    """Retry short Neo4j Bolt handshake while a container finishes booting."""
+    from src.database import neo4j_conn
+    import time
+
+    for _ in range(max_attempts):
+        time.sleep(delay_s)
+        try:
+            neo4j_conn.connect()
+            with neo4j_conn.session() as session:
+                session.run("RETURN 1 AS ok").single()
+            return True
+        except Exception:
+            pass
+    return False
+
+
 def _check_spatial_and_graph(backends: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
     checks: List[Dict[str, Any]] = []
 
@@ -108,24 +125,11 @@ def _check_spatial_and_graph(backends: Dict[str, Dict[str, Any]]) -> List[Dict[s
         except Exception as exc:
             checks.append(_fail("graph_flow", str(exc)))
     elif neo4j_status == "starting":
-         try:
-             from src.database import neo4j_conn
-             import time
-             for _ in range(3):
-                 time.sleep(2)
-                 try:
-                     neo4j_conn.connect()
-                     with neo4j_conn.session() as session:
-                         session.run("RETURN 1 AS ok").single()
-                     checks.append(_ok("graph_flow", {"note": "Neo4j came up on retry"}))
-                     backends["neo4j"] = {"status": "connected"}
-                     break
-                 except Exception:
-                     pass
-             else:
-                 checks.append(_fail("graph_flow", "Neo4j container up but driver could not connect within 6s"))
-         except Exception as exc:
-             checks.append(_fail("graph_flow", str(exc)))
+        if _wait_for_neo4j():
+            checks.append(_ok("graph_flow", {"note": "Neo4j came up on retry"}))
+            backends["neo4j"] = {"status": "connected"}
+        else:
+            checks.append(_fail("graph_flow", "Neo4j container up but driver could not connect within 6s"))
     else:
         checks.append(_fail("graph_flow", "Neo4j is not connected"))
 
@@ -138,23 +142,8 @@ def run_launch_readiness() -> int:
     backends_raw = _readiness_payload()
     backends = backends_raw.get("backends", {})
 
-    neo4j_status = backends.get("neo4j", {}).get("status")
-    if neo4j_status == "starting":
-        try:
-            from src.database import neo4j_conn
-            import time
-            for _ in range(3):
-                time.sleep(2)
-                try:
-                    neo4j_conn.connect()
-                    with neo4j_conn.session() as session:
-                        session.run("RETURN 1 AS ok").single()
-                    backends["neo4j"] = {"status": "connected"}
-                    break
-                except Exception:
-                    pass
-        except Exception:
-            pass
+    if backends.get("neo4j", {}).get("status") == "starting" and _wait_for_neo4j():
+        backends["neo4j"] = {"status": "connected"}
 
     ready = all(
         info.get("status") == "connected"

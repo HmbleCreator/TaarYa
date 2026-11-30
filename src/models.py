@@ -1,10 +1,12 @@
 """Database models for astronomical data."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, Float, String, Text, Index, DateTime, func
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import DeclarativeBase
 
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    """Base ORM class for TaarYa relational tables."""
 
 
 class Star(Base):
@@ -103,4 +105,4 @@ class Region(Base):
     dec = Column(Float, nullable=False)
     radius_deg = Column(Float, nullable=False)
     star_count = Column(Integer, default=0)
-    ingested_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
+    ingested_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

@@ -1,21 +1,47 @@
 """Star catalog search API routes."""
-from fastapi import APIRouter, Query
-from pydantic import BaseModel, Field
-from typing import Optional, Literal
+from typing import Literal, Optional
 
-from src.services.star_service import StarService
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from src.api._errors import translate_backend_errors
+from src.retrieval.hybrid_search import HybridSearch
+from src.retrieval.spatial_search import SpatialSearch
 from src.schemas import (
-    ConeSearchResponse,
     ConeSearchQuery,
+    ConeSearchResponse,
     DiscoveryResponse,
-    StarCountResponse,
     NearbyStarsResponse,
-    SpaceVolumeResponse,
     SpaceClusterResponse,
+    SpaceVolumeResponse,
+    StarCountResponse,
 )
+from src.utils.scientific_orchestrator import ScientificOrchestrator
 
 router = APIRouter(prefix="/stars", tags=["Stars"])
-_svc = StarService()
+_spatial = SpatialSearch()
+_hybrid = HybridSearch()
+
+
+def _run_cone_search(
+    ra: float,
+    dec: float,
+    radius: float,
+    unit: str,
+    frame: str,
+    mag_limit: Optional[float],
+    min_parallax: Optional[float],
+    limit: int,
+):
+    with translate_backend_errors("Star database unavailable"):
+        if mag_limit is not None or min_parallax is not None:
+            return _spatial.radial_search(
+                ra=ra, dec=dec, radius=radius, unit=unit, frame=frame,
+                mag_limit=mag_limit, min_parallax=min_parallax, limit=limit,
+            )
+        return _spatial.cone_search(
+            ra=ra, dec=dec, radius=radius, unit=unit, frame=frame, limit=limit,
+        )
 
 
 class ConeSearchBody(BaseModel):
@@ -42,10 +68,7 @@ async def cone_search(
     limit: int = Query(100, ge=1, le=1000, description="Max results"),
 ):
     """Find stars within a cone around given coordinates (multi-frame)."""
-    stars = _svc.cone_search(
-        ra=ra, dec=dec, radius=radius, unit=unit, frame=frame,
-        mag_limit=mag_limit, min_parallax=min_parallax, limit=limit,
-    )
+    stars = _run_cone_search(ra, dec, radius, unit, frame, mag_limit, min_parallax, limit)
     return ConeSearchResponse(
         query=ConeSearchQuery(ra=ra, dec=dec, radius_deg=radius),
         count=len(stars),
@@ -56,11 +79,9 @@ async def cone_search(
 @router.post("/cone-search", response_model=ConeSearchResponse)
 async def cone_search_post(body: ConeSearchBody):
     """Cone search (POST with JSON body) for external tool interop."""
-    stars = _svc.cone_search(
-        ra=body.ra, dec=body.dec, radius=body.radius,
-        unit=body.unit, frame=body.frame,
-        mag_limit=body.mag_limit, min_parallax=body.min_parallax,
-        limit=body.limit,
+    stars = _run_cone_search(
+        body.ra, body.dec, body.radius, body.unit, body.frame,
+        body.mag_limit, body.min_parallax, body.limit,
     )
     return ConeSearchResponse(
         query=ConeSearchQuery(ra=body.ra, dec=body.dec, radius_deg=body.radius),
@@ -72,7 +93,8 @@ async def cone_search_post(body: ConeSearchBody):
 @router.get("/physics/{source_id}")
 async def get_star_physics(source_id: str):
     """Get derived physical parameters (absolute mag, stellar class) for a star."""
-    return _svc.get_physics_analysis(source_id)
+    with translate_backend_errors("Physics analysis failed", status_code=500):
+        return _hybrid.get_stellar_analysis(source_id)
 
 
 @router.get("/convert-coords")
@@ -82,13 +104,19 @@ async def convert_coordinates(
     from_frame: str = Query(..., description="Source frame: galactic, icrs"),
 ):
     """Convert coordinates from specified frame to ICRS."""
-    return _svc.convert_coords(ra, dec, from_frame)
+    with translate_backend_errors("Coordinate conversion failed", status_code=400):
+        ra_out, dec_out = ScientificOrchestrator.parse_coordinates(ra, dec, from_frame)
+        return {"ra": ra_out, "dec": dec_out, "frame": "icrs"}
 
 
 @router.get("/lookup/{source_id}")
 async def lookup_star(source_id: str):
     """Get a single star by its Gaia source ID."""
-    return _svc.lookup(source_id)
+    with translate_backend_errors("Star database unavailable"):
+        star = _spatial.coordinate_lookup(source_id)
+    if star is None:
+        raise HTTPException(status_code=404, detail=f"Star {source_id} not found")
+    return star
 
 
 @router.get("/nearby/{source_id}", response_model=NearbyStarsResponse)
@@ -98,7 +126,8 @@ async def nearby_stars(
     limit: int = Query(50, ge=1, le=500),
 ):
     """Find stars near a known star."""
-    neighbors = _svc.nearby(source_id, radius_deg=radius, limit=limit)
+    with translate_backend_errors("Star database unavailable"):
+        neighbors = _spatial.nearby_stars(source_id, radius_deg=radius, limit=limit)
     return NearbyStarsResponse(
         source_id=source_id,
         radius_deg=radius,
@@ -114,7 +143,8 @@ async def count_region(
     radius: float = Query(..., gt=0, le=10),
 ):
     """Count stars in a region without returning full data."""
-    count = _svc.count_region(ra, dec, radius)
+    with translate_backend_errors("Star database unavailable"):
+        count = _spatial.count_in_region(ra, dec, radius)
     return StarCountResponse(ra=ra, dec=dec, radius_deg=radius, count=count)
 
 
@@ -125,11 +155,12 @@ async def space_volume(
     mag_limit: Optional[float] = Query(None, description="Maximum G-band magnitude"),
 ):
     """Return stars projected into 3D space for the volume view."""
-    return _svc.space_volume(
-        limit=limit,
-        min_parallax=min_parallax,
-        mag_limit=mag_limit,
-    )
+    with translate_backend_errors("Star database unavailable"):
+        return _spatial.space_volume(
+            limit=limit,
+            min_parallax=min_parallax,
+            mag_limit=mag_limit,
+        )
 
 
 @router.get("/ml-clusters", response_model=SpaceClusterResponse)
@@ -140,12 +171,13 @@ async def ml_clusters(
     cluster_count: Optional[int] = Query(None, ge=2, le=10, description="Optional manual cluster count"),
 ):
     """Return data-driven clusters for the 3D space volume."""
-    return _svc.ml_clusters(
-        limit=limit,
-        min_parallax=min_parallax,
-        mag_limit=mag_limit,
-        cluster_count=cluster_count,
-    )
+    with translate_backend_errors("Star database unavailable"):
+        return _spatial.ml_clusters(
+            limit=limit,
+            min_parallax=min_parallax,
+            mag_limit=mag_limit,
+            cluster_count=cluster_count,
+        )
 
 
 @router.get("/discovery", response_model=DiscoveryResponse)
@@ -159,9 +191,10 @@ async def discovery_mode(
     ),
 ):
     """Return discovery-scored candidates and catalog comparison context."""
-    return _svc.discovery(
-        limit=limit,
-        pool_limit=pool_limit,
-        radius_deg=radius_deg,
-        mode=mode,
-    )
+    with translate_backend_errors("Star database unavailable"):
+        return _spatial.discovery_candidates(
+            limit=limit,
+            pool_limit=pool_limit,
+            radius_deg=radius_deg,
+            mode=mode,
+        )
