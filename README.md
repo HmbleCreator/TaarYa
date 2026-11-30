@@ -78,7 +78,7 @@ As of **eval-v9** (2026-11-03), the project has completed live datastore reconci
   - `MENTIONED_IN`: **5,420** (cluster-mediated heuristic linking)
 - **Pytest Suite:** **156 passed** offline (`--ignore=tests/test_backends.py` minus the 2 live-PostgreSQL probes in `tests/test_ingestion.py`; 3 DB-dependent tests in `test_retrieval.py` skipped cleanly).
 
-See [SYSTEM_AUDIT_2026-04-27.md](SYSTEM_AUDIT_2026-04-27.md) for the bottleneck and remediation audit.
+See [docs/audits/SYSTEM_AUDIT_2026-04-27.md](docs/audits/SYSTEM_AUDIT_2026-04-27.md) for the bottleneck and remediation audit.
 
 ## Key Features
 
@@ -178,12 +178,12 @@ Main components:
 ### One-click startup
 
 Windows:
-- run `start_taarya.bat`
+- run `scripts\start_taarya.bat`
 
 Linux / macOS:
 ```bash
-chmod +x start_taarya.sh
-./start_taarya.sh
+chmod +x scripts/start_taarya.sh
+./scripts/start_taarya.sh
 ```
 
 ### Manual startup

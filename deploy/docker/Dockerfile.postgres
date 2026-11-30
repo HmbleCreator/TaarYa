@@ -1,5 +1,5 @@
 # Custom PostgreSQL image with Q3C spatial extension pre-installed.
-# Usage: docker build -f Dockerfile.postgres -t taarya-postgres-custom .
+# Usage: docker build -f deploy/docker/Dockerfile.postgres -t taarya-postgres-custom .
 # Then: docker-compose up --build
 FROM postgres:15
 

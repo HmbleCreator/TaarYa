@@ -1,5 +1,5 @@
 # TaarYa GPU Dockerfile — for MESA stellar evolution workloads.
-# Build: docker build -f Dockerfile.gpu -t taarya-gpu .
+# Build: docker build -f deploy/docker/Dockerfile.gpu -t taarya-gpu .
 # Run with NVIDIA GPU: docker run --gpus all taarya-gpu
 FROM nvidia/cuda:12.2-runtime-ubuntu22.04
 

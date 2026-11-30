@@ -1,5 +1,5 @@
 # GPU override for docker-compose — enables CUDA for MESA workloads.
-# Usage: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up
+# Usage: docker compose -f docker-compose.yml -f deploy/docker/docker-compose.gpu.yml up
 #
 # Requires: nvidia-container-toolkit on the host
 # Install: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html
@@ -9,7 +9,7 @@ version: "3.9"
 services:
   app:
     build:
-      dockerfile: Dockerfile.gpu
+      dockerfile: deploy/docker/Dockerfile.gpu
     deploy:
       resources:
         reservations:

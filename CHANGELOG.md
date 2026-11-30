@@ -80,7 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **POST endpoint aliases** for all search APIs (`/api/stars/cone-search`, `/api/search/hybrid`, `/api/search/cone-with-context`, `/api/papers/search`) with Pydantic-validated JSON bodies — enabling Python `requests`, Jupyter notebooks, and external tool integration.
 - **HTTP surface checker** (`scripts/http_check.py`): 13-endpoint smoke test with latency reporting.
-- **Experiment 030** in `EXPERIMENT_LOG.md`: full reliability hardening audit.
+- **Experiment 030** in `docs/EXPERIMENT_LOG.md`: full reliability hardening audit.
 
 ### Fixed
 

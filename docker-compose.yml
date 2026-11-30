@@ -10,7 +10,7 @@
 #   app       — TaarYa FastAPI server
 #
 # Optional GPU service:
-#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up
+#   docker compose -f docker-compose.yml -f deploy/docker/docker-compose.gpu.yml up
 # =============================================================================
 
 x-common-env: &common-env
@@ -32,7 +32,7 @@ services:
   postgres:
     build:
       context: .
-      dockerfile: Dockerfile.postgres
+      dockerfile: deploy/docker/Dockerfile.postgres
     container_name: taarya-postgres
     restart: unless-stopped
     ports:
@@ -54,7 +54,7 @@ services:
   qdrant:
     build:
       context: .
-      dockerfile: Dockerfile.qdrant
+      dockerfile: deploy/docker/Dockerfile.qdrant
     container_name: taarya-qdrant
     restart: unless-stopped
     ports:
@@ -99,7 +99,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: deploy/docker/Dockerfile
     container_name: taarya-app
     restart: unless-stopped
     ports:

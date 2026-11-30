@@ -5,7 +5,7 @@ Every decimal, percentage and large number written literally in the text must ap
 with a reason). Numbers that come through generated macros (\\toiDeltaAUC{}) are never literals, so they pass by construction.
 This catches the failure modes seen so far: stale hand-copied counts, and claims ("<5% precision") that nothing measured.
 
-  python -m taarya_workflows.real.audit_numbers paper.tex --results results eval/benchmark_results.json cluster_cones/manifest.json --allow allow.txt
+  python -m taarya_workflows.real.audit_numbers TaarYa_Paper/main.tex results eval/benchmark_results.json cluster_cones/manifest.json --allow TaarYa_Paper/allow.txt
 Exit code 1 if anything is unsourced (usable as a pre-commit / CI check).
 """
 from __future__ import annotations

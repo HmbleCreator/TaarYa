@@ -41,7 +41,7 @@ mamba install -c conda-forge taarya
 
 **Create a reproducible environment:**
 ```bash
-mamba env create -f conda-lock.yml
+mamba env create -f deploy/conda/conda-lock.yml
 conda activate taarya
 ```
 
@@ -64,7 +64,7 @@ open http://localhost:8000
 
 **With GPU support (MESA workloads):**
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+docker compose -f docker-compose.yml -f deploy/docker/docker-compose.gpu.yml up --build
 ```
 
 **Just the app container (backends already running elsewhere):**
@@ -300,7 +300,7 @@ docker buildx build \
   -t ghcr.io/hmblecreator/taarya:1.0.0 \
   -t ghcr.io/hmblecreator/taarya:latest \
   --push \
-  -f Dockerfile .
+  -f deploy/docker/Dockerfile .
 
 # Verify
 docker run -d -p 8000:8000 ghcr.io/hmblecreator/taarya:latest
