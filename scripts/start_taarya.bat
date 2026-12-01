@@ -15,8 +15,8 @@ IF %ERRORLEVEL% NEQ 0 (
 )
 
 :: 2. Ollama
-echo [2/4] Ensuring Ollama Model (kimi-k2.5:cloud)...
-ollama pull kimi-k2.5:cloud
+echo [2/4] Ensuring Ollama Model (glm-4.6:cloud)...
+ollama pull glm-4.6:cloud
 IF %ERRORLEVEL% NEQ 0 (
     echo [WARNING] Ollama pull failed. Ensure Ollama is installed and running.
 )

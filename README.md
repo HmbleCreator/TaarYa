@@ -3,7 +3,7 @@
 
 ![Project Status](https://img.shields.io/badge/status-reliability--hardened-brightgreen.svg)
 ![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
-![Pytest](https://img.shields.io/badge/pytest-156%20passed%20(offline)-brightgreen.svg)
+![Pytest](https://img.shields.io/badge/pytest-163%20passed%20(offline)-brightgreen.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Papers](https://img.shields.io/badge/corpus-6%2C464%20papers%20(reconciled)-blueviolet.svg)
 ![Stars](https://img.shields.io/badge/catalog-34%2C860%20stars%20(reconciled)-orange.svg)
@@ -76,7 +76,7 @@ As of **eval-v9** (2026-11-03), the project has completed live datastore reconci
   - `MEMBER_OF`: **33,525** (radial cone-search ingestion bounds)
   - `COVERS`: **481**
   - `MENTIONED_IN`: **5,420** (cluster-mediated heuristic linking)
-- **Pytest Suite:** **156 passed** offline (`--ignore=tests/test_backends.py` minus the 2 live-PostgreSQL probes in `tests/test_ingestion.py`; 3 DB-dependent tests in `test_retrieval.py` skipped cleanly).
+- **Pytest Suite:** **163 passed** offline (`pytest tests/ --ignore=tests/test_backends.py`; 5 live-DB tests in `test_retrieval.py` and `test_ingestion.py` skip automatically when local PostgreSQL/Neo4j/Qdrant services are stopped).
 
 See [docs/audits/SYSTEM_AUDIT_2026-04-27.md](docs/audits/SYSTEM_AUDIT_2026-04-27.md) for the bottleneck and remediation audit.
 
@@ -336,8 +336,8 @@ python -m taarya_workflows.real.snapshot_counts --out results/counts.json --toi-
 python eval/run_benchmark.py
 python -m taarya_workflows.real.verify_benchmark eval/benchmark_results.json --queries eval/benchmark_queries.json --out results/benchmark.json
 
-# 4. Run offline unit & verification pytest suite (156 passed, 3 skipped offline)
-pytest tests/ --ignore=tests/test_backends.py -k "not test_database_connection and not test_q3c_extension"
+# 4. Run offline unit & verification pytest suite (163 passed, 5 skipped offline)
+pytest tests/ --ignore=tests/test_backends.py
 ```
 
 ## Legacy Ablation and Discovery Scripts

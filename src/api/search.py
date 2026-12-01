@@ -1,5 +1,5 @@
 """Hybrid search and system API routes."""
-from fastapi import APIRouter, Body, Query
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 from typing import Optional
 

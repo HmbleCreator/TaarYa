@@ -14,8 +14,8 @@ if [ $? -ne 0 ]; then
 fi
 
 # 2. Ollama
-echo "[2/4] Ensuring Ollama Model (kimi-k2.5:cloud)..."
-ollama pull kimi-k2.5:cloud
+echo "[2/4] Ensuring Ollama Model (glm-4.6:cloud)..."
+ollama pull glm-4.6:cloud
 
 # 3. Python Environment
 echo "[3/4] Starting Application..."

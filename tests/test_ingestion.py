@@ -2,13 +2,34 @@
 import logging
 import sys
 
+import pytest
+
 from src.utils.logger import setup_logging
 from src.init_db import init_database
 from src.ingestion.gaia_parser import GaiaParser
 
 logger = logging.getLogger(__name__)
 
+_PG_AVAILABLE: bool | None = None
 
+
+def _postgres_available() -> bool:
+    global _PG_AVAILABLE
+    if _PG_AVAILABLE is None:
+        try:
+            from sqlalchemy import text
+            from src.database import postgres_conn
+
+            postgres_conn.connect()
+            with postgres_conn.session() as session:
+                session.execute(text("SELECT 1"))
+            _PG_AVAILABLE = True
+        except Exception:
+            _PG_AVAILABLE = False
+    return _PG_AVAILABLE
+
+
+@pytest.mark.skipif(not _postgres_available(), reason="PostgreSQL not available")
 def test_database_connection():
     """Test PostgreSQL connection."""
     logger.info("Testing database connection...")
@@ -30,6 +51,7 @@ def test_database_connection():
     assert True
 
 
+@pytest.mark.skipif(not _postgres_available(), reason="PostgreSQL not available")
 def test_q3c_extension():
     """Test Q3C extension."""
     logger.info("Testing Q3C extension...")

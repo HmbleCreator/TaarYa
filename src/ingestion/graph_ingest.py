@@ -692,7 +692,7 @@ def link_papers_to_clusters_semantic(
                 RETURN count(*) as cnt
                 """
                 with neo4j_conn.session() as session:
-                    result = session.run(query, {"arxiv_id": arxiv_id, "cluster_name": region.name})
+                    session.run(query, {"arxiv_id": arxiv_id, "cluster_name": region.name})
                     links += 1
         
         logger.info(f"Semantically linked papers to cluster {region.name}")
