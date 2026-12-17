@@ -180,7 +180,7 @@ The basic astronomy information is provided by \textbf{SIMBAD} \citep{Wenger2000
 
 For catalog-scale data access, \citet{Riello2021} and \citet{Fabricius2021}  provide the ranking of the contexts in which Gaia DR3 quantities are used for photometric and astrometric calibration, on which the ranking heuristic depends. At the scale required for semantic retrieval, it is necessary to employ nearest neighbour search. In particular, the indexing system used by Qdrant is based on the HNSW algorithm \citep{Malkov2020} which is well-suited to 384-dimensional vectors.
 
-This is the amount of space devoted to embedding. \textsf{TaarYa} is situated at the crossroads of information retrieval and scientific workflow support. It adds a software architecture that merges several retrieval modes-one grounded in the hybrid dense‑and‑sparse retrieval paradigm \citep{Karpukhin2020}-with an explicit prioritisation layer and export standards compatible with established practice.
+This is the amount of space devoted to embedding. \textsf{TaarYa} is situated at the crossroads of information retrieval and scientific workflow support. It adds a software architecture that merges several retrieval modes-one grounded in the hybrid dense-and-sparse retrieval paradigm \citep{Karpukhin2020}-with an explicit prioritisation layer and export standards compatible with established practice.
 
 %% ================================================================
 \section{System Architecture}
@@ -201,7 +201,7 @@ Figure~\ref{fig:architecture} summarises the architecture. The system consists o
 %% ----------------------------------------------------------------
 
 \subsubsection{Spatial backend}
-The stellar catalog data is accessed by the spatial backend, implemented using PostgreSQL with the Q3C extension \citep{Koposov2006}. Q3C applies a quad‑tree cube algorithm to index the celestial sphere, enabling cone‑search queries in $O(\log N)$ time for a catalog of $N$ sources with no overhead of spherical geometry. The orchestration layer employs \textsf{Astropy} \citep{AstropyCollaboration2022} for frame conversion and representation. When external dust‑map dependencies are available, the optional photometric‑correction module applies SFD‑based reddening estimates \citep{Schlegel1998}; otherwise, a coarse approximation is used. The use of the photometric correction should be considered as an optional enhancement.
+The stellar catalog data is accessed by the spatial backend, implemented using PostgreSQL with the Q3C extension \citep{Koposov2006}. Q3C applies a quad-tree cube algorithm to index the celestial sphere, enabling cone-search queries in $O(\log N)$ time for a catalog of $N$ sources with no overhead of spherical geometry. The orchestration layer employs \textsf{Astropy} \citep{AstropyCollaboration2022} for frame conversion and representation. When external dust-map dependencies are available, the optional photometric-correction module applies SFD-based reddening estimates \citep{Schlegel1998}; otherwise, a coarse approximation is used. The use of the photometric correction should be considered as an optional enhancement.
 
 
 \subsubsection{Semantic backend}
@@ -234,7 +234,7 @@ M_G = G - 5\log_{10}\!\left(\frac{d}{\SI{10}{pc}}\right)
 \label{eq:mg}
 \end{equation}
 
-Suppose that the uncertainty associated with $G$ is $\sigma_G$ and the uncertainty with $\parallax$ is $\sigma_\parallax$. Assuming the two to be independent, the first‑order error‑propagation (delta method) yields:
+Suppose that the uncertainty associated with $G$ is $\sigma_G$ and the uncertainty with $\parallax$ is $\sigma_\parallax$. Assuming the two to be independent, the first-order error-propagation (delta method) yields:
 \begin{align}
 \operatorname{Var}(M_G)
  &\approx \left(\frac{\partial M_G}{\partial G}\right)^{\!2}\!\sigma_G^{2}

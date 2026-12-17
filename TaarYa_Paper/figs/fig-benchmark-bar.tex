@@ -21,9 +21,9 @@
         {fill=red!60, draw=red!40}
     },
 ]
-\expandafter\addplot\expandafter coordinates\expandafter{\benchPassedCoords};
-\expandafter\addplot\expandafter coordinates\expandafter{\benchPartialCoords};
-\expandafter\addplot\expandafter coordinates\expandafter{\benchFailedCoords};
+\begingroup\edef\taaryaPlotTmp{\endgroup\noexpand\addplot coordinates {\benchPassedCoords};}\taaryaPlotTmp
+\begingroup\edef\taaryaPlotTmp{\endgroup\noexpand\addplot coordinates {\benchPartialCoords};}\taaryaPlotTmp
+\begingroup\edef\taaryaPlotTmp{\endgroup\noexpand\addplot coordinates {\benchFailedCoords};}\taaryaPlotTmp
 \legend{Passed, Partial, Failed}
 \end{axis}
 \end{tikzpicture}
