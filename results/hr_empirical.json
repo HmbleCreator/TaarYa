@@ -1,0 +1,23 @@
+{
+  "utc": "2026-12-17T10:13:03Z",
+  "n_plotted": 3656,
+  "bp_rp_range": [
+    -0.276,
+    5.425
+  ],
+  "mg_range": [
+    -5.997,
+    11.797
+  ],
+  "population_counts": {
+    "Giant / Subgiant": 1969,
+    "MS (A-F)": 262,
+    "K Giant": 758,
+    "M Giant": 120,
+    "MS (K)": 20,
+    "MS (G)": 51,
+    "MS (O-B)": 466,
+    "Blue Supergiant": 5,
+    "Brown Dwarf Cand.": 5
+  }
+}

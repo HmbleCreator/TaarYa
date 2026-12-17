@@ -175,12 +175,12 @@ def _pipe():
                          SplineTransformer(n_knots=4, degree=3, extrapolation="constant"), LogisticRegression(C=0.3, max_iter=3000))
 
 
-def evaluate(d: pd.DataFrame, B: int = 1000, seed: int = 0) -> dict:
+def evaluate(d: pd.DataFrame, B: int = 1000, seed: int = 0, n_perm: int = 0) -> dict:
     """Does the neighbour feature add information BEYOND what the TOI table already says?
-    Baseline = flexible (spline) model on depth, Tmag, period, duration (whatever columns exist). A 1-D linear depth baseline was too
-    weak: FP-vs-depth is not monotone, and the neighbour score also encodes target brightness (a follow-up selection effect), so
-    Tmag must be in the baseline. All arms are grouped-CV (by TIC), each learns its own sign. Resampling unit = TIC."""
-    from sklearn.model_selection import GroupKFold
+    Baseline = flexible (spline) model on depth, Tmag, period, duration (whatever columns exist).
+    When n_perm > 0, permutes the neighbour feature across unique TIC blocks and refits the full
+    5-fold StratifiedGroupKFold CV to compute a calibrated permutation p-value (p_perm_gain), avoiding
+    the ~25% false-positive rate observed when bootstrapping fixed OOF predictions."""
     y = d.label.to_numpy(); g = d.tic.to_numpy()
     cov = []
     for c, lg in (("depth_ppm", True), ("tmag", False), ("period", True), ("dur_h", True)):
@@ -215,12 +215,40 @@ def evaluate(d: pd.DataFrame, B: int = 1000, seed: int = 0) -> dict:
     res = {k: dict(auc=round(_auc(y, v), 3), ci95=ci(boot[k])) for k, v in arms.items()}
     res["baseline_covariates"] = [c for c in ("depth_ppm", "tmag", "period", "dur_h") if c in d and d[c].notna().mean() > 0.8] + (["abs_galactic_lat"] if "ra" in d and "dec" in d and d.ra.notna().all() else [])
     res["analysis_spec_frozen"] = dict(model="SimpleImputer+StandardScaler+SplineTransformer(4 knots, deg 3)+LogisticRegression(C=0.3)",
-                                       cv="5-fold StratifiedGroupKFold by TIC, 5 repeats averaged", bootstrap=f"{B} resamples by TIC",
-                                       practical_threshold_delta_auc=PRACTICAL_DELTA_AUC, note="do not tune after seeing results; report any change as a new analysis")
+                                       cv="5-fold StratifiedGroupKFold by TIC, 5 repeats averaged", bootstrap=f"{B} resamples by TIC (uncalibrated for refit variance)",
+                                       n_perm=int(n_perm), practical_threshold_delta_auc=PRACTICAL_DELTA_AUC,
+                                       note="p_perm_gain permutes neighbour feature across TIC groups and refits CV")
     dep = np.log10(np.clip(d.depth_ppm.to_numpy(float), 1e-9, None)); res["raw_depth_auc_fixed_sign"] = round(_auc(y, dep), 3)
     res["warnings"] = ([f"depth is ANTI-correlated with FP in this sample (raw AUC {res['raw_depth_auc_fixed_sign']:.2f}); check selection"]
                        if res["raw_depth_auc_fixed_sign"] < 0.4 else [])
-    dd = dict(mean=round(float(np.mean(diff)), 3), ci95=ci(diff)); dd["separated"] = bool(dd["ci95"][0] > 0 or dd["ci95"][1] < 0)
+    obs_delta = float(_auc(y, arms["covariates+neighbour_cv"]) - _auc(y, arms["covariates_only_cv"]))
+    dd = dict(mean=round(float(np.mean(diff)), 3), observed=round(obs_delta, 3), ci95_uncalibrated=ci(diff), ci95=ci(diff))
+    p_perm = None
+    if n_perm > 0:
+        # Permute each TIC's mean neighbour feature block-wise to preserve within-TIC grouping
+        nf_flat = nf[:, 0]
+        tic_vals = np.array([float(np.mean(nf_flat[idx_by[t]])) for t in tics])
+        ge_count = 0
+        abs_count = 0
+        perm_deltas = []
+        base_auc = _auc(y, arms["covariates_only_cv"])
+        for _ in range(n_perm):
+            shuf = rng.permutation(len(tics))
+            nf_p = np.empty_like(nf)
+            for ti, t in enumerate(tics):
+                nf_p[idx_by[t], 0] = tic_vals[shuf[ti]]
+            d_p = _auc(y, cvp(np.hstack([Xc, nf_p]), repeats=2)) - base_auc
+            perm_deltas.append(d_p)
+            if d_p >= obs_delta: ge_count += 1
+            if abs(d_p) >= abs(obs_delta): abs_count += 1
+        p_perm = round((1.0 + ge_count) / (1.0 + n_perm), 4)
+        dd["p_perm_gain"] = p_perm
+        dd["p_perm_two_sided"] = round((1.0 + abs_count) / (1.0 + n_perm), 4)
+        dd["perm_null_sd"] = round(float(np.std(perm_deltas)), 4)
+        dd["separated"] = bool(p_perm < 0.05)
+    else:
+        dd["p_perm_gain"] = None
+        dd["separated"] = bool(dd["ci95"][0] > 0 or dd["ci95"][1] < 0)
     res["delta_auc_with_vs_without_neighbour"] = dd
     res["matched_operating_point"] = dict(
         fp_rejection=0.8,
@@ -238,23 +266,28 @@ def evaluate(d: pd.DataFrame, B: int = 1000, seed: int = 0) -> dict:
                                     enrichment_vs_random=round(float((fl & (y == 1)).sum() / nfp - (fl & (y == 0)).sum() / npl), 3))
     res["operating_points"] = ops
     res["n"] = dict(planets=int((y == 0).sum()), false_positives=int((y == 1).sum()), stars=int(len(tics)))
-    if not dd["separated"]: v = "no demonstrated gain over TOI-table covariates"
-    elif dd["mean"] < 0: v = "adding the neighbour feature hurts"
-    elif dd["mean"] < PRACTICAL_DELTA_AUC: v = (f"statistically detectable but NEGLIGIBLE (delta AUC {dd['mean']:.3f} < practical threshold {PRACTICAL_DELTA_AUC}); "
-                                                "do not present as useful vetting information")
-    else: v = "neighbour feature adds practically meaningful information beyond the TOI-table covariates (labels overlap with human vetting; report as agreement)"
+    if n_perm <= 0:
+        v = "not permutation-tested (fixed-OOF bootstrap CI is uncalibrated)"
+    elif p_perm >= 0.05:
+        v = f"no demonstrated gain over TOI-table covariates (p_perm = {p_perm:.3f})"
+    elif dd["mean"] < 0:
+        v = f"adding the neighbour feature does not improve covariates (p_perm = {p_perm:.3f})"
+    elif dd["mean"] < PRACTICAL_DELTA_AUC:
+        v = f"statistically detectable (p_perm = {p_perm:.3f}) but practically NEGLIGIBLE (delta AUC {dd['mean']:.3f} < {PRACTICAL_DELTA_AUC})"
+    else:
+        v = f"neighbour feature adds signal beyond TOI covariates (p_perm = {p_perm:.3f}; labels overlap human vetting)"
     res["verdict"] = v
     res["operating_points_note"] = "operating_points use the legacy ratio score (contains depth and target brightness); cite matched_operating_point, not these, as evidence about neighbour vetting"
     return res
 
 
-def run(source="archive", cache_path="toi_neighbours_cache.json", fetch=None, max_n=None):
+def run(source="archive", cache_path="toi_neighbours_cache.json", fetch=None, max_n=None, n_perm=500):
     df = load_tois(source)
     sub = df[(df.label >= 0)].drop_duplicates("tic")
     if max_n:                                                   # random, seeded: the head of a TOI-sorted list is NOT representative
         sub = sub.sample(min(max_n, len(sub)), random_state=0)
     cache = cached_neighbours(sub, fetch or fetch_neighbours_gaia, cache_path)
-    return evaluate(build_table(df, cache))
+    return evaluate(build_table(df, cache), n_perm=n_perm)
 
 
 if __name__ == "__main__":

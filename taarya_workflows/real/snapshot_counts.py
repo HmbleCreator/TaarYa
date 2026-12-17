@@ -25,16 +25,20 @@ def toi_catalog_counts(df) -> dict:
 
 def snapshot(run_pg, run_neo, qdrant_count, toi_df=None, regions_sql=None) -> dict:
     by = {str(k): int(v) for k, v in run_pg(PG_BY_SOURCE)}
-    synth = sum(v for k, v in by.items() if k.upper().startswith("SYNTHETIC"))
-    pg = dict(stars_total=sum(by.values()), stars_synthetic=synth, stars_real=sum(by.values()) - synth, by_catalog_source=by)
+    synth = sum(v for k, v in by.items() if k.upper().startswith("SYNTH"))
+    gaia = sum(v for k, v in by.items() if k.upper().startswith("GAIA"))
+    other = sum(v for k, v in by.items() if not (k.upper().startswith("SYNTH") or k.upper().startswith("GAIA")))
+    pg = dict(stars_total=sum(by.values()), stars_synthetic=synth, stars_real=gaia, stars_other=other, by_catalog_source=by)
     if regions_sql: pg["regions"] = int(run_pg(regions_sql)[0][0])
     neo = {f"nodes_{l.lower()}": int(run_neo(f"MATCH (n:{l}) RETURN count(n)")[0][0]) for l in NODE_LABELS}
     neo.update({f"edges_{r.lower()}": int(run_neo(f"MATCH ()-[r:{r}]->() RETURN count(r)")[0][0]) for r in REL_TYPES})
     out = dict(utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), postgres=pg, neo4j=neo, qdrant=dict(papers=int(qdrant_count())))
     if toi_df is not None: out["toi_catalog"] = toi_catalog_counts(toi_df)
     warnings = []
-    if synth: warnings.append(f"{synth} synthetic fixture rows are present in stars; exclude them from every reported scientific number")
+    if synth: warnings.append(f"{synth} synthetic fixture rows (SYNTH*) are present in stars; exclude them from every reported scientific number")
+    if other: warnings.append(f"{other} non-Gaia non-synthetic rows present in stars (stars_other)")
     if neo["nodes_star"] != pg["stars_total"]: warnings.append(f"Neo4j has {neo['nodes_star']} Star nodes but Postgres has {pg['stars_total']} stars: graph and catalogue are out of sync")
+    if neo["nodes_paper"] != out["qdrant"]["papers"]: warnings.append(f"Neo4j has {neo['nodes_paper']} Paper nodes but Qdrant has {out['qdrant']['papers']} papers: stores are out of sync")
     out["warnings"] = warnings
     return out
 

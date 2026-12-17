@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\small
+\caption{Measured Docker stack footprint on laptop host (12th Gen Intel(R) Core(TM) i7-12700H (14 cores / 20 logical processors), 15.63 GB RAM).}\label{tab:hardware}
+\begin{tabular}{lrrr}
+\toprule
+Container & Measured RAM & Idle CPU & Persisted Volume \\
+\midrule
+taarya-postgres & 39.39MiB & 0.00\% & 75.9MB \\
+taarya-qdrant & 609.5MiB & 3.91\% & 693.8MB \\
+taarya-neo4j & 825.5MiB & 1.10\% & 595.3MB \\
+taarya-app & 641.9MiB & 0.21\% & -- \\
+\textbf{Total stack} & 2.07GiB & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[htbp]\centering\small
+\caption{Multi-region retrieval ablation across 15 non-overlapping Gaia-populated regions (synthetic rows excluded; 1,000-resample bootstrap CIs). Semantic-Only returns papers rather than stars.}\label{tab:ablation_all}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lrrrr}
+\toprule
+Configuration & P@10 (95\% CI) & MRR (95\% CI) & nDCG@10 (95\% CI) & Lat. (s) \\
+\midrule
+Spatial-Only (distance) & 0.453 [0.280, 0.627] & 0.475 [0.281, 0.678] & 0.436 [0.252, 0.620] & 0.014 \\
+Spatial + Discovery & 0.733 [0.527, 0.927] & 0.743 [0.534, 0.933] & 0.734 [0.529, 0.929] & 0.014 \\
+Semantic-Only & -- & -- & -- & 0.095 \\
+Hybrid (no graph) & 0.567 [0.353, 0.780] & 0.572 [0.365, 0.783] & 0.553 [0.342, 0.774] & 0.119 \\
+Full Hybrid & 0.553 [0.380, 0.727] & 0.699 [0.488, 0.889] & 0.579 [0.395, 0.753] & 0.253 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

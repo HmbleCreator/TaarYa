@@ -19,7 +19,8 @@ def test_pipeline_runs_and_tables_match_json_exactly(tmp_path):
     assert f"{{{d['mean']:.3f}}}" in nums and "\\toiDeltaCI" in nums
     assert f"{{{res['membership']['median_jaccard_edges_vs_cone']:.3f}}}" in nums
     toi_tex = (tmp_path / "toi.tex").read_text()
-    assert res["toi"]["verdict"].split(" (")[0].replace("_", "\\_")[:25] in toi_tex                    # verdict flows into the caption
+    verdict = res["toi"]["verdict"].split(" (")[0].replace("_", "\\_")[:25]
+    assert (verdict in toi_tex or verdict[:1].upper() + verdict[1:] in toi_tex)                    # verdict flows into the caption
 
 def test_latex_special_characters_are_escaped_and_no_raw_underscores_in_names(tmp_path):
     res = _results(); T.build_tex(res, tmp_path)

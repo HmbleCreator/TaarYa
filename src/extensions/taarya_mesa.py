@@ -51,22 +51,20 @@ class TaarYaMESA:
         """
         Rough initial-mass estimate from HR-diagram position.
 
-        Uses empirical main-sequence mass-luminosity relations for:
-          - O/B stars (bp_rp < 0): massive MS stars, 2.2–18 M_sun
-          - A/F stars (0 ≤ bp_rp < 0.6): intermediate mass
-          - G/K stars (0.6 ≤ bp_rp < 1.4): solar-like
-          - M dwarfs (bp_rp ≥ 1.4): low-mass
+        Approximates main-sequence mass-luminosity scaling (brighter/smaller M_G -> larger mass):
+          - O/B stars (bp_rp < 0): massive MS stars
+          - A/F stars (0 <= bp_rp < 0.6): intermediate mass
+          - G/K stars (0.6 <= bp_rp < 1.4): solar-like (M_G ~ 4.67 -> ~1 M_sun)
+          - M dwarfs (bp_rp >= 1.4): low-mass dwarfs
         """
-        if bp_rp < -0.2:
-            log_m = 0.25 * abs_mag_g - 1.5
-        elif bp_rp < 0.0:
-            log_m = 0.17 * abs_mag_g - 0.9
+        if bp_rp < 0.0:
+            log_m = -0.14 * abs_mag_g + 0.65
         elif bp_rp < 0.6:
-            log_m = 0.27 * abs_mag_g - 1.3
+            log_m = -0.11 * abs_mag_g + 0.55
         elif bp_rp < 1.4:
-            log_m = 0.25 * abs_mag_g - 1.0
+            log_m = -0.11 * abs_mag_g + 0.51
         else:
-            log_m = 0.2 * abs_mag_g - 0.5
+            log_m = -0.11 * abs_mag_g + 0.58
         mass = 10.0 ** log_m
         return round(max(0.08, min(mass, 20.0)), 2)
 

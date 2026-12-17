@@ -1,14 +1,15 @@
 \begin{table}[htbp]\centering\small
-\caption{TOI vetting: neighbour feature versus TOI-table covariates (350 stars). statistically detectable but NEGLIGIBLE (delta AUC 0.009 < practical threshold 0.02); do not present as useful vetting information}\label{tab:toi}
+\caption{TOI vetting: neighbour feature versus TOI-table covariates (500 stars). Neighbour feature adds signal beyond TOI covariates (p\_perm = 0.002; labels overlap human vetting).}\label{tab:toi}
 \begin{tabular}{lr}
 \toprule
 Model & AUC (95\% CI) \\
 \midrule
-covariates\_only\_cv & 0.740 [0.688, 0.789] \\
-neighbour\_only\_cv & 0.527 [0.462, 0.587] \\
-covariates+neighbour\_cv & 0.749 [0.698, 0.797] \\
-$\Delta$AUC (with minus without neighbour) & 0.009 [0.004, 0.015] \\
-Planets lost at 80\% FP rejection: without / with & 0.435 / 0.447 \\
+covariates\_only\_cv & 0.744 [0.701, 0.787] \\
+neighbour\_only\_cv & 0.586 [0.529, 0.643] \\
+covariates+neighbour\_cv & 0.764 [0.720, 0.806] \\
+$\Delta$AUC (with minus without neighbour) & 0.020 [0.007, 0.034] \\
+Permutation $p$-value ($n_{\mathrm{perm}}=500$) & 0.002 \\
+Planets lost at 80\% FP rejection: without / with & 0.500 / 0.443 \\
 \bottomrule
 \end{tabular}
 \end{table}

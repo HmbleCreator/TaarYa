@@ -35,13 +35,16 @@ def audit(cones_dir, selection_json, clusters_csv=None, members_csv=None, top=60
     selected = sel["selected"]; known = {canon(k) for k in cl}
     dropped_members = [c for c in selected if canon(c) not in known]
     out = dict(n_selected=len(selected), n_evaluable=len(ok), n_skipped_truncated=len(skipped), dropped_before_cones=dropped_members, adql_forms=len(forms), low_coverage=lowcov)
-    # (4) fetched members vs the catalogue's own count
+    # (4) fetched members vs the catalogue's own count (like-for-like: nbstars07 vs P>=0.7, other columns vs all fetched rows)
     if clusters_csv and members_csv:
-        raw = pd.read_csv(clusters_csv); nm = raw[CC._pick(raw, CC.CLUSTER_COLS["name"])].astype(str); cnt = pd.to_numeric(raw[CC._pick(raw, CC.CLUSTER_COLS["n"])], errors="coerce")
-        want = dict(zip(nm, cnt)); got = CC.load_members(members_csv, min_prob=0.7, min_members=0).cluster.value_counts().to_dict()
+        raw = pd.read_csv(clusters_csv); nm = raw[CC._pick(raw, CC.CLUSTER_COLS["name"])].astype(str)
+        ncol = CC._pick(raw, CC.CLUSTER_COLS["n"]); cnt = pd.to_numeric(raw[ncol], errors="coerce")
+        want = dict(zip(nm, cnt)); min_p = 0.7 if ncol.lower() == "nbstars07" else 0.0
+        got = CC.load_members(members_csv, min_prob=min_p, min_members=0).cluster.value_counts().to_dict()
         short = {c: (int(got.get(c, 0)), int(want[c])) for c in selected if c in want and got.get(c, 0) < (1 - shortfall) * want[c]}
         out["member_shortfall"] = short
-        if short: hard.append(f"{len(short)} cluster(s) have >{int(shortfall*100)}% fewer P>=0.7 members than the catalogue says (fetched, expected): {short}; the member download was probably truncated or the criteria column differs")
+        out["count_column_checked"] = ncol
+        if short: hard.append(f"{len(short)} cluster(s) have >{int(shortfall*100)}% fewer members (P>={min_p}) than catalogue '{ncol}' says (fetched, expected): {short}; the member download was probably truncated or the criteria column differs")
     # (5) selective exclusion by crowding
     pos = lambda d: ([v["ra0"] for v in d.values() if "ra0" in v], [v["dec0"] for v in d.values() if "dec0" in v])
     ra_ok, de_ok = pos(ok); ra_sk, de_sk = pos(skipped)

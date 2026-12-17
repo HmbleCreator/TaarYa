@@ -36,6 +36,15 @@ class ScientificExportTests(unittest.TestCase):
         self.assertIn("initial_z = 0.0200", content)
         self.assertIn("Gaia source_id 1234567890123456789", content)
 
+    def test_hr_mass_estimate_decreases_for_fainter_absolute_magnitude(self):
+        # Solar analog (BP-RP=0.82, M_G=4.67) ~ 1 M_sun; faint M dwarf (M_G=10.4) < 0.5 M_sun
+        solar = TaarYaMESA._hr_mass_estimate(0.82, 4.67)
+        mdwarf = TaarYaMESA._hr_mass_estimate(3.09, 10.40)
+        ob = TaarYaMESA._hr_mass_estimate(-0.20, -2.0)
+        self.assertTrue(0.8 <= solar <= 1.2)
+        self.assertTrue(0.1 <= mdwarf <= 0.5)
+        self.assertGreater(ob, solar)
+
     def test_ner_extractor_keeps_direct_gaia_ids(self):
         extractor = NERExtractor()
         ids = extractor.process_text("Candidate Gaia DR3 1234567890123456789 near the Pleiades field.")

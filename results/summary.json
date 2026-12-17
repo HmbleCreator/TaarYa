@@ -1,10 +1,10 @@
 {
-  "utc": "2026-11-03T10:46:03Z",
-  "code_hash": "43e6247e13f02cfe",
-  "git_commit": "9449c8356083ea84f796e049b6b22f41bd63eaeb",
+  "utc": "2026-12-17T10:30:56Z",
+  "code_hash": "48a1b300d26046ee",
+  "git_commit": "d08c4201b3ed01c7bd473c58557d7388776b875b",
   "versions": {
     "python": "3.12.11",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "platform": "Windows-11-10.0.26300-SP0",
     "numpy": "1.26.4",
     "pandas": "3.0.5",
     "scipy": "1.13.1",
@@ -12,10 +12,17 @@
     "astropy": "6.0.0"
   },
   "cone_manifest_hash": "41406daa27da05bc",
-  "toi_sample": null,
+  "toi_sample": {
+    "requested": 500,
+    "usable": 500,
+    "fetch_failed": 0,
+    "seed": 0,
+    "design": "seeded random sample of all labelled (CP/KP/FP) TOI stars"
+  },
   "seed": 0,
   "outputs": [
     "membership",
-    "retrieval"
+    "retrieval",
+    "toi"
   ]
 }

@@ -1,8 +1,9 @@
 import tempfile, pathlib, pandas as pd
 from taarya_workflows.real import snapshot_counts as S, make_tables as T
 
-def fakes(synth=560, neo_stars=5560):
-    pg = lambda sql: [("GAIA_DR3", 5000), ("SYNTHETIC_BENCHMARK", synth)] if "GROUP BY" in sql else [(13,)]
+def fakes(synth=560, neo_stars=5560, extra=()):
+    rows = [("GAIA_DR3", 5000), ("SYNTHETIC_BENCHMARK", synth), *extra]
+    pg = lambda sql: rows if "GROUP BY" in sql else [(13,)]
     def neo(q):
         if "Star" in q: return [[neo_stars]]
         if "Paper" in q: return [[4997]]
@@ -11,9 +12,10 @@ def fakes(synth=560, neo_stars=5560):
     return pg, neo, (lambda: 4997)
 
 def test_snapshot_separates_synthetic_and_warns_on_drift():
-    s = S.snapshot(*fakes(), regions_sql="SELECT 13")
-    assert s["postgres"]["stars_real"] == 5000 and s["postgres"]["stars_synthetic"] == 560 and s["postgres"]["regions"] == 13
-    assert any("synthetic" in w for w in s["warnings"]) and not any("out of sync" in w for w in s["warnings"])
+    s = S.snapshot(*fakes(extra=[("SYNTH_ANOM", 40), ("2MASS", 4)]), regions_sql="SELECT 13")
+    assert s["postgres"]["stars_real"] == 5000 and s["postgres"]["stars_synthetic"] == 600 and s["postgres"]["stars_other"] == 4 and s["postgres"]["regions"] == 13
+    assert any("synthetic" in w for w in s["warnings"]) and any("stars_other" in w for w in s["warnings"])
+    assert not any("out of sync" in w for w in S.snapshot(*fakes(), regions_sql="SELECT 13")["warnings"])
     assert any("out of sync" in w for w in S.snapshot(*fakes(neo_stars=29798))["warnings"])
     assert S.snapshot(*fakes(synth=0))["warnings"] == [] or all("synthetic" not in w for w in S.snapshot(*fakes(synth=0))["warnings"])
 

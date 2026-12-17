@@ -1,0 +1,95 @@
+{
+  "utc": "2026-12-17T09:23:06Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.11",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700H (14 cores / 20 logical processors)",
+    "ram_gb": 15.63
+  },
+  "containers": {
+    "taarya-postgres": {
+      "cpu_pct": "0.00%",
+      "mem_used": "39.39MiB",
+      "mem_limit": "7.573GiB",
+      "mem_pct": "0.51%",
+      "block_io": "0B / 0B"
+    },
+    "taarya-qdrant": {
+      "cpu_pct": "3.91%",
+      "mem_used": "609.5MiB",
+      "mem_limit": "7.573GiB",
+      "mem_pct": "7.86%",
+      "block_io": "0B / 0B"
+    },
+    "taarya-neo4j": {
+      "cpu_pct": "1.10%",
+      "mem_used": "825.5MiB",
+      "mem_limit": "7.573GiB",
+      "mem_pct": "10.65%",
+      "block_io": "0B / 0B"
+    },
+    "taarya-app": {
+      "cpu_pct": "0.21%",
+      "mem_used": "641.9MiB",
+      "mem_limit": "7.573GiB",
+      "mem_pct": "8.28%",
+      "block_io": "0B / 0B"
+    }
+  },
+  "total_stack_mem_mib": 2116.3,
+  "total_stack_mem_gib": 2.07,
+  "volumes": {
+    "taarya-neo4j-logs": {
+      "links": 0,
+      "size": "106.8kB"
+    },
+    "taarya_qdrant_storage": {
+      "links": 1,
+      "size": "693.8MB"
+    },
+    "taarya_validation_neo4j_logs": {
+      "links": 1,
+      "size": "614.9kB"
+    },
+    "taarya_validation_postgres_data": {
+      "links": 1,
+      "size": "66.51MB"
+    },
+    "taarya-postgres-data": {
+      "links": 0,
+      "size": "48.46MB"
+    },
+    "taarya_postgres_data": {
+      "links": 1,
+      "size": "75.9MB"
+    },
+    "taarya_validation_qdrant_storage": {
+      "links": 1,
+      "size": "621.2MB"
+    },
+    "taarya_neo4j_data": {
+      "links": 1,
+      "size": "595.3MB"
+    },
+    "taarya_neo4j_logs": {
+      "links": 1,
+      "size": "4.338MB"
+    },
+    "taarya_validation_data": {
+      "links": 1,
+      "size": "21.52kB"
+    },
+    "taarya_validation_neo4j_data": {
+      "links": 1,
+      "size": "551.9MB"
+    },
+    "taarya-neo4j-data": {
+      "links": 0,
+      "size": "541MB"
+    },
+    "taarya-qdrant-data": {
+      "links": 0,
+      "size": "301B"
+    }
+  }
+}

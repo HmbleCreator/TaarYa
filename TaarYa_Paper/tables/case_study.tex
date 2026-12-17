@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\small
+\caption{End-to-end case study (Pleiades core (RA=56.75, Dec=24.12, r=0.5 deg, limit=500)): local integrated pipeline ($n=10$ warm trials) versus remote PyVO TAP + manual filtering ($n=5$ trials).}\label{tab:case_study}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lrrr}
+\toprule
+Workflow & Median (ms) & p95 (ms) & Outputs produced \\
+\midrule
+TaarYa local stack & 112.3 & 141.7 & Ranked candidates + papers + VOTable + DS9 + MESA \\
+PyVO + ESA Gaia TAP & 3506.2 & 10328.7 & Full-sky ADQL + VOTable (+3553 ms registry) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

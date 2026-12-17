@@ -58,36 +58,10 @@
 3.0      # Table 1 balanced cross-match cap
 4.0      # Table 1 astrometry-heavy cross-match cap
 
-# Cluster catalog designators (plain integers in text)
+# Cluster and object catalog designators (plain integers in text)
 22       # Melotte 22 (Pleiades) open cluster
 2516     # NGC 2516 open cluster
 2391     # IC 2391 open cluster
 2632     # NGC 2632 (Praesepe / M44) open cluster
+65213172812266240  # Gaia DR3 source_id for top Pleiades candidate in workflow case study
 
-# HR diagram illustrative coordinates and labels (Figure 4)
-1.75     # HR diagram plot coordinate
-1.2      # HR diagram plot coordinate
-2.5      # HR diagram plot coordinate
-2.75     # HR diagram plot coordinate
-5.25     # HR diagram plot coordinate
-6.75     # HR diagram plot coordinate
-8.25     # HR diagram plot coordinate
-9.75     # HR diagram plot coordinate
-11.75    # HR diagram plot coordinate
-14.5     # HR diagram plot coordinate
-2.7      # HR diagram plot coordinate
-0.15     # HR diagram plot coordinate
-1.05     # HR diagram plot coordinate
-5.2      # HR diagram plot coordinate
-2.15     # HR diagram plot coordinate
-3.4      # HR diagram plot coordinate
-
-# Scaling projections (Table 11: asymptotic projection model)
-8053     # measured baseline semantic latency (ms) from Table 6
-8060     # projected 10^6 semantic query latency (ms)
-8070     # projected 10^8 semantic query latency (ms)
-8080     # projected 10^9 semantic query latency (ms)
-203      # measured baseline hybrid latency (ms) from Table 6
-230      # projected 10^6 hybrid query latency (ms)
-260      # projected 10^8 hybrid query latency (ms)
-290      # projected 10^9 hybrid query latency (ms)

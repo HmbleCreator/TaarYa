@@ -33,13 +33,13 @@ def versions() -> dict:
     return out
 
 
-def evaluate_all(stars=None, gold=None, edges_cone=None, toi_table=None, n_seeds=10, repeats=5, seed=0) -> dict:
+def evaluate_all(stars=None, gold=None, edges_cone=None, toi_table=None, n_seeds=10, repeats=5, seed=0, toi_n_perm=0) -> dict:
     res = {}
     if stars is not None and gold is not None:
         g = gold.copy(); g["source_id"] = g.source_id.astype(object).map(int)
         if edges_cone is not None: res["membership"] = membership.evaluate_membership(stars, edges_cone, g, seed=seed)
         res["retrieval"] = cluster_retrieval.evaluate_retrieval(stars, g, n_seeds=n_seeds, repeats=repeats, seed=seed)
-    if toi_table is not None: res["toi"] = exofop.evaluate(toi_table, seed=seed)
+    if toi_table is not None: res["toi"] = exofop.evaluate(toi_table, seed=seed, n_perm=toi_n_perm)
     return res
 
 
@@ -58,7 +58,7 @@ def build_toi_table(toi_source, cache_path, n, fetch=None, seed=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cones"); ap.add_argument("--toi-source", default="archive"); ap.add_argument("--toi-cache"); ap.add_argument("--toi-n", type=int, default=500)
-    ap.add_argument("--n-seeds", type=int, default=10); ap.add_argument("--out", default="results"); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--n-seeds", type=int, default=10); ap.add_argument("--toi-n-perm", type=int, default=500); ap.add_argument("--out", default="results"); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     stars = gold = edges = None; man_hash = None
     if a.cones:
@@ -68,7 +68,7 @@ def main():
     toi = None; sample = None
     if a.toi_cache:
         toi = build_toi_table(a.toi_source, a.toi_cache, a.toi_n, seed=a.seed); sample = toi.attrs.get("sample")
-    res = evaluate_all(stars, gold, edges, toi, a.n_seeds, seed=a.seed)
+    res = evaluate_all(stars, gold, edges, toi, a.n_seeds, seed=a.seed, toi_n_perm=a.toi_n_perm)
     for k, v in res.items(): json.dump(v, open(out / f"{k}.json", "w"), indent=2, default=str)
     summ = dict(utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), code_hash=code_hash(), git_commit=git_commit(), versions=versions(),
                 cone_manifest_hash=man_hash, toi_sample=sample, seed=a.seed, outputs=sorted(res))

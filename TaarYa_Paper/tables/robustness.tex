@@ -1,0 +1,15 @@
+\begin{table}[htbp]\centering\small
+\caption{Monte Carlo discovery-score stability under $M=50$ Gaussian weight perturbations ($\sigma=0.05$) across 1,500 real Gaia DR3 stars (synthetic rows excluded).}\label{tab:robustness}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lrrrrr}
+\toprule
+Profile & Mean $\sigma_i$ & $p_{95}(\sigma_i)$ & High conf. ($\sigma_i<1$) & Spearman $\rho$ & Top-50 Jaccard \\
+\midrule
+strict & 0.158 & 0.636 & 100.0\% & 0.9994 & 0.974 \\
+balanced & 0.191 & 0.569 & 100.0\% & 0.9993 & 1.000 \\
+aggressive & 0.244 & 0.633 & 99.9\% & 0.9992 & 0.966 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

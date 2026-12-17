@@ -1,0 +1,67 @@
+{
+  "utc": "2026-12-17T10:23:48Z",
+  "target_region": "Pleiades core (RA=56.75, Dec=24.12, r=0.5 deg, limit=500)",
+  "taarya_warm_trials_ms": [
+    158.74,
+    117.92,
+    111.5,
+    120.94,
+    112.94,
+    108.18,
+    109.74,
+    120.08,
+    111.59,
+    109.05
+  ],
+  "taarya_summary": {
+    "median_ms": 112.27,
+    "p95_ms": 141.73,
+    "min_ms": 108.18,
+    "max_ms": 158.74
+  },
+  "taarya_output": {
+    "n_cone_stars": 500,
+    "n_top_candidates": 15,
+    "n_papers": 10,
+    "top_paper_title": "Comparison of Gaia DR2 Parallaxes of Stars with VLBI Astrometry",
+    "top_paper_score": 0.6745,
+    "top_candidate_id": "65213172812266240",
+    "top_candidate_score": 19.2,
+    "top_candidate_reasons": [
+      "very red BP-RP 3.09",
+      "notable proper motion 47.9 mas/yr",
+      "crowded field with 34 neighbors"
+    ],
+    "votable_bytes": 7181,
+    "ds9_lines": 18,
+    "mesa_bytes": 508,
+    "mesa_params": {
+      "initial_mass": 0.27,
+      "log_g": 4.6,
+      "teff_K": 3000.0,
+      "initial_z": 0.02,
+      "bp_rp": 3.0877,
+      "abs_mag_g": 10.398,
+      "ruwe": null,
+      "high_motion": false,
+      "mass_estimation_method": "hr_diagram",
+      "absolute_mag_formula": "M_G = G + 5 + 5*log10(plx/1000)"
+    }
+  },
+  "pyvo_workflow": {
+    "registry_search_ms": 3552.73,
+    "registry_hits": 14,
+    "tap_trials_ms": [
+      2368.86,
+      4888.04,
+      11688.92,
+      3506.2,
+      1641.62
+    ],
+    "tap_median_ms": 3506.2,
+    "tap_p95_ms": 10328.74,
+    "n_rows": 500,
+    "n_manual_threshold_hits": 119,
+    "caveat": "TaarYa queries pre-ingested local Postgres/Qdrant containers; PyVO queries remote ESA Gaia TAP over HTTPS and covers full Gaia DR3 sky."
+  }
+}

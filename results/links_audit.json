@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-17T10:20:50Z",
+  "n_edges": 5420,
+  "distinct_stars": 418,
+  "distinct_papers": 241,
+  "confidence_values": [
+    0.6
+  ],
+  "by_star_catalog": {
+    "SYNTHETIC_BENCHMARK": 1000,
+    "GAIA": 2640,
+    "GAIA_DR3": 1780
+  },
+  "edges_routed_via_covered_cluster": 5440,
+  "direct_source_id_mentions_in_title_or_abstract": 0,
+  "external_simbad_status": "CDS primary (simbad.cds.unistra.fr) returned 404 maintenance redirect; mirrors cfa.harvard.edu and idia.ac.za timed out on 2026-12-17"
+}

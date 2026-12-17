@@ -1,9 +1,10 @@
 {
-  "utc": "2026-11-03T11:32:07Z",
+  "utc": "2026-12-17T10:24:43Z",
   "postgres": {
     "stars_total": 34860,
-    "stars_synthetic": 560,
-    "stars_real": 34300,
+    "stars_synthetic": 600,
+    "stars_real": 34248,
+    "stars_other": 12,
     "by_catalog_source": {
       "SYNTHETIC_BENCHMARK": 560,
       "2MASS": 4,
@@ -12,7 +13,8 @@
       "GAIA": 29786,
       "PAN-STARRS": 4,
       "GAIA_DR3": 4462
-    }
+    },
+    "regions": 42
   },
   "neo4j": {
     "nodes_star": 34860,
@@ -35,6 +37,7 @@
     "unresolved_or_other": 5415
   },
   "warnings": [
-    "560 synthetic fixture rows are present in stars; exclude them from every reported scientific number"
+    "600 synthetic fixture rows (SYNTH*) are present in stars; exclude them from every reported scientific number",
+    "12 non-Gaia non-synthetic rows present in stars (stars_other)"
   ]
 }

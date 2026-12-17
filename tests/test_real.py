@@ -45,14 +45,14 @@ def test_evaluate_null_is_not_separated():
     for seed in range(8):
         rng = np.random.default_rng(seed); d = _synthetic_table(rng, 400, informative=False)
         d["label"] = rng.integers(0, 2, len(d))                              # labels unrelated to any feature
-        r = X.evaluate(d, B=150, seed=seed); aucs.append(r["depth+neighbour_cv"]["auc"])
+        r = X.evaluate(d, B=150, seed=seed, n_perm=0); aucs.append(r["depth+neighbour_cv"]["auc"])
         seps += r["delta_auc_combined_minus_depth"]["separated"]
     assert abs(np.mean(aucs) - 0.5) < 0.03 and seps <= 3
 
 def test_evaluate_positive_control():
     rng = np.random.default_rng(1); d = _synthetic_table(rng, 800, informative=True)
-    r = X.evaluate(d, B=300)
-    assert r["neighbour_only_cv"]["auc"] > 0.6 and r["n"]["false_positives"] > 50
+    r = X.evaluate(d, B=300, n_perm=40)
+    assert r["neighbour_only_cv"]["auc"] > 0.6 and r["n"]["false_positives"] > 50 and r["delta_auc_with_vs_without_neighbour"]["p_perm_gain"] < 0.05
 
 def test_binary_loader_roundtrip_and_circular_guard(tmp_path):
     rng = np.random.default_rng(3); rows = []
@@ -99,7 +99,7 @@ def test_no_phantom_gain_when_depth_is_anticorrelated_and_neighbour_is_useless()
     rng = np.random.default_rng(4); n = 500; y = rng.integers(0, 2, n)
     d = pd.DataFrame(dict(tic=np.arange(n), label=y, depth_ppm=10 ** (3.2 - 0.5 * y + rng.normal(0, 0.4, n)),
                           score=rng.normal(0, 1, n)))
-    r = X.evaluate(d, B=400)
+    r = X.evaluate(d, B=400, n_perm=0)
     assert r["raw_depth_auc_fixed_sign"] < 0.4 and r["warnings"]
     assert r["depth_only_cv"]["auc"] > 0.65                                   # baseline learned the flipped sign
     assert not r["delta_auc_combined_minus_depth"]["separated"] or r["delta_auc_combined_minus_depth"]["mean"] < 0.03
@@ -114,8 +114,8 @@ def test_target_brightness_confound_is_not_mistaken_for_vetting_signal():
         nb = pd.DataFrame(dict(sep_arcsec=rng.uniform(5, 40, 6), G=rng.uniform(14, 19, 6)))
         logdip.append(X.neighbour_logdip(nb, tm))
     d = pd.DataFrame(dict(tic=np.arange(n), label=y, depth_ppm=10 ** rng.normal(3.3, 0.3, n), tmag=tmag, logdip=logdip, score=logdip))
-    naive = X.evaluate(d.drop(columns=["tmag"]), B=300)               # baseline forgot Tmag
-    fair = X.evaluate(d, B=300)
+    naive = X.evaluate(d.drop(columns=["tmag"]), B=300, n_perm=0)               # baseline forgot Tmag
+    fair = X.evaluate(d, B=300, n_perm=0)
     assert naive["delta_auc_with_vs_without_neighbour"]["separated"] and naive["delta_auc_with_vs_without_neighbour"]["mean"] > 0.08
     assert not (fair["delta_auc_with_vs_without_neighbour"]["separated"] and fair["delta_auc_with_vs_without_neighbour"]["mean"] > 0.03)
 
@@ -124,7 +124,7 @@ def test_tiny_but_significant_gain_is_labelled_negligible():
     rng = np.random.default_rng(3); n = 3000; tmag = rng.uniform(8, 14, n); y = (rng.random(n) < 0.5).astype(int)
     feat = rng.normal(0, 1, n) + 0.12 * y                       # real but very weak information
     d = pd.DataFrame(dict(tic=np.arange(n), label=y, depth_ppm=10 ** rng.normal(3.3, 0.3, n), tmag=tmag, logdip=feat, score=feat))
-    r = X.evaluate(d, B=300)
+    r = X.evaluate(d, B=300, n_perm=25)
     if r["delta_auc_with_vs_without_neighbour"]["separated"]:
         assert "NEGLIGIBLE" in r["verdict"] or r["delta_auc_with_vs_without_neighbour"]["mean"] >= X.PRACTICAL_DELTA_AUC
     assert "matched_operating_point" in r and "operating_points_note" in r
