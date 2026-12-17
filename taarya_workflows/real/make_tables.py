@@ -26,10 +26,13 @@ def mci(d, nd=3):
 def macro(name, val): return f"\\newcommand{{\\{name}}}{{{val}}}\n"
 
 
-def tabular(cols, rows, caption, label):
+def tabular(cols, rows, caption, label, fit_width: bool = False):
     body = " \\\\\n".join(" & ".join(r) for r in rows)
-    return (f"\\begin{{table}}[htbp]\\centering\\small\n\\caption{{{caption}}}\\label{{{label}}}\n\\begin{{tabular}}{{{'l' + 'r' * (len(cols) - 1)}}}\n\\toprule\n"
-            f"{' & '.join(cols)} \\\\\n\\midrule\n{body} \\\\\n\\bottomrule\n\\end{{tabular}}\n\\end{{table}}\n")
+    tab = (f"\\begin{{tabular}}{{{'l' + 'r' * (len(cols) - 1)}}}\n\\toprule\n"
+           f"{' & '.join(cols)} \\\\\n\\midrule\n{body} \\\\\n\\bottomrule\n\\end{{tabular}}")
+    if fit_width:
+        tab = f"\\setlength{{\\tabcolsep}}{{4pt}}\n\\resizebox{{\\linewidth}}{{!}}{{\n{tab}\n}}"
+    return f"\\begin{{table}}[htbp]\\centering\\small\n\\caption{{{caption}}}\\label{{{label}}}\n{tab}\n\\end{{table}}\n"
 
 
 def build_tex(results: dict, out_dir) -> list:
@@ -51,7 +54,7 @@ def build_tex(results: dict, out_dir) -> list:
         for k, v in r["aggregate"].items():
             d = v.get("AP_diff_vs_seed_box"); rows.append([esc(k), mci(v["AP"]), mci(v.get("R-precision")), mci(v["nDCG@100"]), (mci(d) + (f" W/L {d['wins']}/{d['losses']}" if "wins" in d else "") + (" (Holm: " + ("sig." if d.get("holm_separated") else "n.s.") + ")" if d.get("holm_separated") is not None else "")) if d else "baseline"])
         (out / "retrieval.tex").write_text(tabular(["Method", "AP", "R-precision", "nDCG@100", "$\\Delta$AP vs seed box"], rows,
-                                                   f"Cluster-member retrieval from {r['n_seeds']} seeds, mean over {r['n_clusters']} clusters (95\\% CI).", "tab:retrieval")); made.append("retrieval.tex")
+                                                   f"Cluster-member retrieval from {r['n_seeds']} seeds, mean over {r['n_clusters']} clusters (95\\% CI).", "tab:retrieval", fit_width=True)); made.append("retrieval.tex")
         nums += macro("nRetrClusters", r["n_clusters"]) + macro("graphCurrentAP", f(r["aggregate"]["current_graph_traversal"]["AP"]["mean"], 3))
         if "seed_box" in r["aggregate"]: nums += macro("seedBoxAP", f(r["aggregate"]["seed_box"]["AP"]["mean"], 3))
         if "seed_mahalanobis" in r["aggregate"]: nums += macro("seedMahalanobisAP", f(r["aggregate"]["seed_mahalanobis"]["AP"]["mean"], 3))

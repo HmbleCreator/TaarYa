@@ -1,5 +1,7 @@
 \begin{table}[htbp]\centering\small
 \caption{Cluster-member retrieval from 10 seeds, mean over 19 clusters (95\% CI).}\label{tab:retrieval}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{
 \begin{tabular}{lrrrr}
 \toprule
 Method & AP & R-precision & nDCG@100 & $\Delta$AP vs seed box \\
@@ -12,4 +14,5 @@ graph\_ppr & 0.873 [0.831, 0.915] & 0.820 [0.780, 0.861] & 0.933 [0.900, 0.963] 
 hdbscan\_with\_seeds & 0.567 [0.474, 0.645] & 0.566 [0.474, 0.648] & 0.701 [0.593, 0.790] & -0.302 [-0.365, -0.247] W/L 0/19 (Holm: sig.) \\
 \bottomrule
 \end{tabular}
+}
 \end{table}

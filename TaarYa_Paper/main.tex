@@ -28,6 +28,7 @@
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
 \renewcommand{\floatpagefraction}{0.75}
 \setcounter{topnumber}{3}
 \setcounter{bottomnumber}{3}
@@ -86,7 +87,7 @@
 \shorttitle{TaarYa: A Pilot Hybrid Retrieval and Discovery-Ranking Layer}
 
 % Short author
-\shortauthors{A. Kumar, M. Mahapatra, M. Panigrahi, P. Yadav}
+\shortauthors{A. Kumar, M. Mahapatra, M. Panigrahi}
 
 % Main title of the paper
 \title{TaarYa: A Pilot Hybrid Retrieval and Discovery-Ranking Layer for Astronomy Research Workflows}
@@ -104,10 +105,6 @@
 \author[1]{Monalisa Panigrahi}[orcid=0000-0002-4708-2977]
 \credit{Methodology, Review}
 \ead{mpanigrahi.2024@gmail.com}
-
-\author[1]{Piyush Yadav}[orcid=0000-0002-7679-7795]
-\credit{Review}
-\ead{dean.planning@delhitechnicalcampus.ac.in}
 
 \affiliation[1]{organization={Department of Computer Science and Engineering, Delhi Technical Campus},
             addressline={Greater Noida},
@@ -671,7 +668,7 @@ Aladin deep links & URL-based Aladin Lite viewer launch with FOV and target & Im
 
 \begin{figure}[pos=htbp]
 \centering
-\includegraphics[width=\linewidth]{figs/fig-workflow.pdf}
+\includegraphics[width=0.62\linewidth]{figs/fig-workflow.pdf}
 \caption{\label{fig:workflow}End-to-end query workflow. A user query is routed by the orchestrator to one or more retrieval backends (spatial, semantic, graph). Results are merged and ranked by the discovery-ranking heuristic, then exported via standard formats (VOTable, CSV, JSON), broadcast via SAMP to desktop tools (TOPCAT, Aladin), or processed by domain-specific helpers (DS9 regions, MESA inlists, CASA cross-matching).}
 \end{figure}
 
@@ -681,8 +678,10 @@ The MESA inlist exporter (\texttt{TaarYaMESA}) generates MESA stellar evolution 
 \centering
 \caption{Capability maturity in the current repository state.}
 \label{tab:maturity}
-\small
-\begin{tabularx}{\textwidth}{@{}P{3.2cm}YP{2.2cm}@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}YP{2.9cm}@{}}
 \toprule
 \textbf{Capability} & \textbf{Evidence} & \textbf{Status} \\
 \midrule
