@@ -90,6 +90,7 @@ static/profile.html
 static/research_chat.html
 
 *.pdf
+!TaarYa_Paper/figs/*.pdf
 *.docx
 *.pptx
 temp_audit/

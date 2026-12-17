@@ -17,11 +17,6 @@
 \usepackage[ruled,vlined]{algorithm2e}
 \usepackage{siunitx}
 \usepackage{array}
-\usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{shapes.geometric,arrows,positioning,calc,patterns,decorations.pathmorphing}
-\usepgfplotslibrary{groupplots,fillbetween}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
@@ -191,7 +186,7 @@ Figure~\ref{fig:architecture} summarises the architecture. The system consists o
 
 \begin{figure}[pos=htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figs/fig-architecture.tex}}
+\includegraphics[width=\linewidth]{figs/fig-architecture.pdf}
 \caption{\label{fig:architecture}\textsf{TaarYa} architecture showing four functional layers. The discovery-ranking and provenance layer is placed \emph{between} the retrieval backends and the external tool interoperability layer which allows results to be ranked and then natively pushed into the desktop workflow.}
 \end{figure}
 
@@ -218,7 +213,7 @@ The \texttt{MENTIONED\_IN} edge count is \textbf{\nMentionedInEdges{}}, populate
 
 \begin{figure}[pos=htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figs/fig-graph-schema.tex}}
+\includegraphics[width=\linewidth]{figs/fig-graph-schema.pdf}
 \caption{\label{fig:graph_schema}Neo4j knowledge graph schema with reconciled snapshot node and edge counts. Nodes represent four entity types; edges encode cone-bounded cluster membership, cluster-mediated heuristic paper--star mentions, paper--cluster coverage, spatial alert proximity, and bibliographic citations.}
 \end{figure}
 
@@ -477,7 +472,7 @@ Table~\ref{tab:benchmark} reports results for the full \benchOverallTotal{}-quer
 
 \begin{figure}[pos=htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figs/fig-benchmark-bar.tex}}
+\includegraphics[width=\linewidth]{figs/fig-benchmark-bar.pdf}
 \caption{\label{fig:benchmark_bar}Pass/partial/fail counts under the project's prompt-specific software regression checks on the reconciled datastores. The semantic 16/16 result reflects internal check satisfaction rather than independent relevance assessment; discovery outcomes reflect sparse extreme-anomaly counts in the catalog fixture.}
 \end{figure}
 
@@ -503,7 +498,7 @@ Hybrid & Multi-backend with discovery profiles & 7 \\
 
 \begin{figure}[pos=htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figs/fig-semantic-sim.tex}}
+\includegraphics[width=\linewidth]{figs/fig-semantic-sim.pdf}
 \caption{\label{fig:semantic_sim}Top cosine similarity scores recorded for the fixed set of 16 semantic prompts. Similarity values are model scores, not calibrated relevance probabilities; the prompts were not independently judged against an expert-labelled literature set.}
 \end{figure}
 
@@ -540,7 +535,7 @@ Full Hybrid                     & 0.433 & 0.006 & 0.013 & 0.502 & 0.426 & 2.053 
 
 \begin{figure}[pos=htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figs/fig-ablation-bar.tex}}
+\includegraphics[width=\linewidth]{figs/fig-ablation-bar.pdf}
 \caption{\label{fig:ablation_bar}Archived mean P@10, MRR, and nDCG@10 across three data-covered regions. Hybrid (no graph) has higher aggregate values than Spatial-Only in this small evaluation; Full Hybrid does not. Semantic-only metrics are not plotted because that configuration returns papers, not star candidates. These descriptive results do not establish statistical significance or generalisability.}
 \end{figure}
 
@@ -676,7 +671,7 @@ Aladin deep links & URL-based Aladin Lite viewer launch with FOV and target & Im
 
 \begin{figure}[pos=htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figs/fig-workflow.tex}}
+\includegraphics[width=\linewidth]{figs/fig-workflow.pdf}
 \caption{\label{fig:workflow}End-to-end query workflow. A user query is routed by the orchestrator to one or more retrieval backends (spatial, semantic, graph). Results are merged and ranked by the discovery-ranking heuristic, then exported via standard formats (VOTable, CSV, JSON), broadcast via SAMP to desktop tools (TOPCAT, Aladin), or processed by domain-specific helpers (DS9 regions, MESA inlists, CASA cross-matching).}
 \end{figure}
 
